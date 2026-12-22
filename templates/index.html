@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" /><meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#fff8fa" /><meta
+      name="description"
+      content="Acessórios delicados e cheios de charme. Conheça o catálogo Bunnini Store."
+    />
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+    <title>Bunnini Store</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" /><link
+      rel="preconnect"
+      href="https://fonts.gstatic.com"
+      crossorigin
+    /><link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div class="topline"></div>
+    <header
+      ><nav class="nav" aria-label="Navegação principal"
+        ><a class="brand" href="#inicio" aria-label="Bunnini Store, início"
+          ><span class="mark"
+            ><img src="/assets/logo.png" alt="Logo Bunnini Store" /></span
+          ><span class="wordmark">Bunnini Store<small>pequenos encantos</small></span></a
+        ><div class="nav-actions"
+          ><button class="login" id="loginBtn" type="button"><span aria-hidden="true">♡</span><span id="loginLabel">Entrar</span></button></div
+        ></nav
+      ></header
+    >
+    <button
+      class="cart-trigger cart-fab"
+      id="openCart"
+      type="button"
+      aria-label="Abrir resumo do pedido"
+      ><span aria-hidden="true">🛍</span><span>Meu pedido</span><b id="cartCount">0</b></button
+    ><main id="inicio"
+      ><section class="hero"
+        ><div class="hero-copy"
+          ><span class="eyebrow">feito para encantar</span
+          ><h1>Um mimo para<br />deixar tudo mais <em>fofo.</em></h1
+          ><p class="intro"
+            >Acessórios cheios de carinho para acompanhar seus dias. Escolha seu favorito e vem
+            conversar com a gente!</p
+          ></div
+        ><div class="hero-art" aria-label="Clientes conhecendo acessórios da Bunnini Store"
+          ><img
+            class="hero-logo"
+            src="/assets/vitrine.jpg"
+            alt="Clientes conhecendo os acessórios da Bunnini Store"
+          /><span class="hero-caption">Um toque de doçura, sempre ♡</span></div
+        ></section
+      >
+      <section class="products" id="catalogo"
+        ><div class="section-heading"
+          ><div><span class="eyebrow">nossos favoritos</span><h2>Catálogo</h2></div
+          ><p>Pequenos detalhes, muito amor.</p></div
+        ><nav class="category-tabs" aria-label="Categorias de produtos"
+          ><button class="category-tab" data-category="Todos" aria-pressed="true"
+            ><span class="category-photo"><img src="/assets/todos.png" alt="" /></span
+            ><span class="category-label">Todos</span></button
+          ><button class="category-tab" data-category="Chaveiros" aria-pressed="false"
+            ><span class="category-photo keychains"
+              ><img src="/assets/chaveiros.png" alt="" /></span
+            ><span class="category-label">Chaveiros</span></button
+          ><button class="category-tab" data-category="Brincos" aria-pressed="false"
+            ><span class="category-photo earrings"
+              ><img src="/assets/brincos.png" alt="" /></span
+            ><span class="category-label">Brincos</span></button
+          ><button class="category-tab" data-category="PhotoCards" aria-pressed="false"
+            ><span class="category-photo photocards"
+              ><img src="/assets/photocards.jpg" alt="" /></span
+            ><span class="category-label">PhotoCards</span></button
+          ><button class="category-tab" data-category="Blocos de nota" aria-pressed="false"
+            ><span class="category-photo hama"
+              ><img src="/assets/blocos-de-nota.jpg" alt="" /></span
+            ><span class="category-label">Blocos de nota</span></button
+          ></nav
+        ><div class="grid" id="productGrid"></div
+      ></section>
+      <section class="benefits" aria-label="Informações da loja"
+        ><div class="benefit-row"
+          ><div class="benefit"
+            ><span class="benefit-icon">🎀</span
+            ><span><b>Escolhidos com carinho</b>Detalhes que fazem sorrir</span></div
+          ><div class="benefit"
+            ><span class="benefit-icon">💌</span
+            ><span><b>Pedido pelo Instagram</b>Atendimento bem pertinho</span></div
+          ><div class="benefit"
+            ><span class="benefit-icon">✨</span
+            ><span><b>Seu novo favorito</b>Um mimo só seu</span></div
+          ></div
+        ></section
+      ></main
+    >
+    <div class="cart-backdrop" id="cartBackdrop"></div
+    ><aside class="cart-drawer" id="cartDrawer" aria-label="Resumo do pedido" aria-hidden="true"
+      ><div class="cart-head"
+        ><div
+          ><span class="cart-eyebrow">Bunnini Store · SEU PEDIDO</span
+          ><h2>Resumo da compra</h2></div
+        ><button class="cart-close" id="closeCart" type="button" aria-label="Fechar pedido"
+          >×</button
+        ></div
+      ><div class="cart-items" id="cartItems"></div
+      ><div class="cart-footer"
+        ><div class="cart-total"
+          ><span>Valor total</span><strong id="cartTotal">R$ 0,00</strong></div
+        ><p class="cart-hint">Confira os itens e escolha por onde quer falar com a loja.</p
+        ><p class="checkout-feedback" id="checkoutFeedback" role="status"></p
+        >
+        <button
+          class="checkout-button checkout-instagram"
+          id="checkoutInstagram"
+          type="button"
+          aria-controls="instagramOrder"
+          aria-expanded="false"
+        >♡ &nbsp; Enviar pedido pelo Instagram</button>
+        <div class="instagram-order" id="instagramOrder" hidden>
+          <label class="order-message-label" for="orderMessagePreview">Mensagem pronta do pedido</label>
+          <textarea class="order-message-preview" id="orderMessagePreview" readonly rows="4"></textarea>
+          <div class="instagram-order-actions">
+            <button class="checkout-button instagram-order-copy" id="copyInstagramOrder" type="button">
+              Copiar mensagem
+            </button>
+            <a class="checkout-button checkout-instagram" id="openInstagramChat" target="_blank" rel="noopener noreferrer">
+              Abrir chat no Instagram
+            </a>
+          </div>
+          <p class="instagram-order-status" id="instagramOrderStatus" role="status"></p>
+          <a class="order-instagram-fallback" id="orderInstagramFallback" target="_blank" rel="noopener noreferrer">
+            Abrir o perfil se o chat não carregar
+          </a>
+        </div        ><button class="checkout-button checkout-whatsapp" id="checkoutWhatsApp" type="button"
+          >☏ &nbsp; Enviar pedido pelo WhatsApp</button
+        ></div
+      ></aside
+    ><footer
+      ><div class="footer-inner"
+        ><div
+          ><div class="footer-brand">Bunnini Store <span class="footer-brand-heart">♡</span></div
+          ><p>Pequenos encantos feitos para você.</p></div
+        ><div class="footer-right"
+          ><div class="gold-line">✦　feito com carinho　✦</div
+          ><p>© 2026 Bunnini Store · Todos os direitos reservados</p></div
+        ></div
+      ></footer
+    >
+    <div
+      class="modal-backdrop"
+      id="loginModal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="loginTitle"
+      ><div class="modal account-modal"
+        ><button class="modal-close" type="button" aria-label="Fechar">×</button><div class="bunny">🐰</div
+        ><span class="account-eyebrow">cantinho da cliente</span
+        ><h2 id="loginTitle">Entrar na sua conta</h2
+        ><p id="accountDescription">Acesse sua conta para acompanhar seus mimos. ♡</p
+        ><form id="accountForm" method="post"
+          ><div class="account-fields" id="accountFields"
+            ><label
+              >Usuário<input
+                name="username"
+                type="text"
+                placeholder="Seu nome de usuário"
+                autocomplete="username"
+                maxlength="32"
+                required /></label
+            ><label id="registerEmailField" hidden
+              >E-mail<input
+                name="email"
+                type="email"
+                placeholder="voce@email.com"
+                autocomplete="email"
+                maxlength="254"
+                required
+                disabled /></label
+            ><label
+              >Senha<input
+                name="password"
+                type="password"
+                placeholder="Sua senha"
+                autocomplete="current-password"
+                maxlength="128"
+                required /></label></div
+
+          ><p class="account-status" id="accountStatus" aria-live="polite"></p
+          ><button class="modal-action account-submit" id="accountSubmit" type="submit"
+            >Entrar ♡</button
+          ></form
+        ><button class="modal-action account-submit" id="accountLogout" type="button" hidden>Sair da conta</button
+        ><div class="account-links" id="accountLinks"
+          ><button type="button" data-account-mode="register">Registrar</button
+          ><button type="button" data-account-mode="recovery">Esqueci a senha</button></div
+        ><button class="account-back" id="accountBack" type="button" hidden
+          >Voltar para entrar</button
+        ></div
+      ></div
+    >
+    <script src="/account.js" defer></script>
+    <script>
+      // Configure o perfil da loja aqui; use somente o nome, sem @.
+      const INSTAGRAM_USERNAME = "bunnini.st"; // usuário da loja, sem @
+      const WHATSAPP_PHONE = "5585992082643"; // DDI + DDD + número, somente dígitos. Ex.: 5511999999999
+
+      // Catálogo de produtos e desenhos
+      const products = [
+        {
+          id: "laço",
+          name: "Laço Doce Rosa",
+          price: "R$ 24,90",
+          stock: 8,
+          tag: "mais amado",
+          desc: "Laço delicado em tom rosa bebê, com acabamento acetinado e muito charme.",
+          art: "bow",
+        },
+        {
+          id: "scrunchie",
+          name: "Scrunchie Nuvem",
+          price: "R$ 16,90",
+          stock: 12,
+          tag: "feito com carinho",
+          desc: "Xuxinha macia que prende sem apertar. Um toque fofo para qualquer penteado.",
+          art: "scrunchie",
+        },
+        {
+          id: "colar",
+          name: "Colar Coração",
+          price: "R$ 32,90",
+          stock: 4,
+          tag: "últimas peças",
+          desc: "Pingente de coração dourado delicado para levar um pouquinho de amor com você.",
+          art: "necklace",
+        },
+        {
+          id: "presilha",
+          name: "Presilha Estrelinha",
+          price: "R$ 19,90",
+          stock: 9,
+          tag: "novo",
+          desc: "Presilha charmosa com estrelinha dourada — pequena no tamanho, grande no encanto.",
+          art: "star",
+        },
+        {
+          id: "brinco",
+          name: "Brinco Pérola Doce",
+          price: "R$ 27,90",
+          stock: 6,
+          tag: "queridinho",
+          desc: "Pérolas delicadas com detalhe dourado. O par perfeito para um look romântico.",
+          art: "pearl",
+          category: "Brincos",
+        },
+        {
+          id: "chaveiro",
+          name: "Chaveiro Bunny",
+          price: "R$ 21,90",
+          stock: 7,
+          tag: "colecionável",
+          desc: "Um coelhinho fofo para enfeitar sua bolsa, mochila ou molho de chaves.",
+          art: "bunny",
+          category: "Chaveiros",
+        },
+      ];
+      const drawings = {
+        bow: `<svg viewBox="0 0 160 160" aria-hidden="true"><defs><linearGradient id="bowg" x2="1" y2="1"><stop stop-color="#f8b9ce"/><stop offset="1" stop-color="#dc7598"/></linearGradient></defs><path d="M75 76C54 39 26 34 21 48c-6 19 17 39 54 41M85 76c21-37 49-42 54-28 6 19-17 39-54 41" fill="url(#bowg)" stroke="#ce7190" stroke-width="3"/><path d="M73 86c-24 22-29 44-20 48 12 5 24-16 28-38m6-10c24 22 29 44 20 48-12 5-24-16-28-38" fill="#e993ad" stroke="#ce7190" stroke-width="2.5"/><ellipse cx="80" cy="81" rx="12" ry="10" fill="#c6a15a"/><circle cx="80" cy="81" r="5" fill="#f5d995"/><path d="M38 53q12 2 20 13m66-13q-12 2-20 13" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/></svg>`,
+        scrunchie: `<svg viewBox="0 0 160 160" aria-hidden="true"><defs><linearGradient id="scg"><stop stop-color="#f5c7d5"/><stop offset="1" stop-color="#db7d9e"/></linearGradient></defs><path d="M81 24c16-4 23 9 29 14 13-1 24 7 22 20 9 12 5 23-4 32 3 14-6 24-20 24-9 11-22 13-32 4-13 6-25 0-28-12-13-5-17-17-10-28-4-13 2-24 15-27 4-14 14-21 28-17z" fill="none" stroke="url(#scg)" stroke-width="19" stroke-linecap="round"/><path d="M55 47q10 4 14 13m48-6q-11 1-15 10M46 79q11-5 18 2m52 23q-8-11-7-18m-28 38q9-9 7-17" fill="none" stroke="#fff1f5" stroke-width="4" stroke-linecap="round"/><circle cx="80" cy="81" r="22" fill="#fff8fa" stroke="#edb3c6" stroke-width="3"/></svg>`,
+        necklace: `<svg viewBox="0 0 160 160" aria-hidden="true"><path d="M35 31c2 51 24 75 45 75s43-24 45-75" fill="none" stroke="#c6a15a" stroke-width="5" stroke-linecap="round"/><circle cx="35" cy="31" r="5" fill="#e8cd8d"/><circle cx="125" cy="31" r="5" fill="#e8cd8d"/><path d="M80 91c-6-10-22-7-22 5 0 9 11 17 22 26 11-9 22-17 22-26 0-12-16-15-22-5z" fill="#e988a8" stroke="#c96687" stroke-width="3"/><path d="M68 101q3-6 8-3" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`,
+        star: `<svg viewBox="0 0 160 160" aria-hidden="true"><path d="M28 91c22-25 47-44 89-52 6-1 9 3 7 9-8 23-27 57-51 81" fill="none" stroke="#c6a15a" stroke-width="9" stroke-linecap="round"/><path d="M75 36l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="#f2d98d" stroke="#c6a15a" stroke-width="2"/><circle cx="81" cy="56" r="2" fill="#fff"/></svg>`,
+        pearl: `<svg viewBox="0 0 160 160" aria-hidden="true"><path d="M55 39c0-9 6-15 14-15 9 0 15 7 15 16v31" fill="none" stroke="#c6a15a" stroke-width="5"/><path d="M76 74c-13 0-23 10-23 23v23" fill="none" stroke="#c6a15a" stroke-width="4"/><circle cx="53" cy="128" r="13" fill="#fffdf8" stroke="#d8c593" stroke-width="3"/><circle cx="49" cy="124" r="3" fill="#fff"/><path d="M95 48c0-9 6-15 14-15 9 0 15 7 15 16v31" fill="none" stroke="#c6a15a" stroke-width="5"/><path d="M116 83c-13 0-23 10-23 23v13" fill="none" stroke="#c6a15a" stroke-width="4"/><circle cx="93" cy="132" r="13" fill="#fffdf8" stroke="#d8c593" stroke-width="3"/><circle cx="89" cy="128" r="3" fill="#fff"/></svg>`,
+        bunny: `<svg viewBox="0 0 160 160" aria-hidden="true"><path d="M55 58C37 28 44 14 53 14c14 0 19 23 23 40m27 4c19-30 12-44 3-44-14 0-19 23-23 40" fill="#fff" stroke="#eab3c5" stroke-width="3"/><path d="M60 42c8 8 10 12 12 22m27-22c-8 8-10 12-12 22" stroke="#e89ab4" stroke-width="3" fill="none"/><ellipse cx="80" cy="92" rx="42" ry="38" fill="#fff" stroke="#eab3c5" stroke-width="3"/><circle cx="65" cy="88" r="3" fill="#70535d"/><circle cx="95" cy="88" r="3" fill="#70535d"/><path d="M77 96q3 4 6 0" fill="none" stroke="#cf829b" stroke-width="2"/><circle cx="56" cy="98" r="6" fill="#f4c1d1"/><circle cx="104" cy="98" r="6" fill="#f4c1d1"/><path d="M105 115c13-8 23-5 24 2 1 7-10 11-20 8" fill="#fff" stroke="#eab3c5" stroke-width="3"/><path d="M108 53l5-9 6 9 10 1-8 6 2 9-9-5-8 5 2-9-7-6z" fill="#efd98e" stroke="#d4ba6c" stroke-width="2"/></svg>`,
+      };
+
+      // Exibição e filtros do catálogo
+      function render(category = "Todos") {
+        const visible =
+          category === "Todos" ? products : products.filter((p) => p.category === category);
+        document.querySelector("#productGrid").innerHTML = visible.length
+          ? visible
+              .map(
+                (p) =>
+                  `<article class="card" data-id="${p.id}"><div class="product-art"><span class="tag">${p.tag}</span>${drawings[p.art]}</div><div class="card-info"><div class="product-top"><h3>${p.name}</h3><span class="price">${p.price}</span></div><p class="desc">${p.desc}</p><div class="card-bottom"><span class="stock ${p.stock < 5 ? "low" : ""}">${p.stock < 5 ? "só " + p.stock + " disponíveis" : p.stock + " em estoque"}</span><button class="buy" aria-expanded="false">Ver detalhes <span>＋</span></button></div></div><div class="details"><p>${p.desc} Uma escolha linda para presentear ou se presentear. ♡</p><div class="quantity-row"><span>Quantidade</span><div class="quantity-control"><button class="qty-btn" type="button" data-qty-step="-1" aria-label="Diminuir quantidade">−</button><input class="qty-input" type="number" min="1" max="${p.stock}" value="1" aria-label="Quantidade de ${p.name}"><button class="qty-btn" type="button" data-qty-step="1" aria-label="Aumentar quantidade">＋</button></div></div><button class="add-to-cart" type="button" data-id="${p.id}">Adicionar ao pedido ♡</button><p class="ig-note">${p.stock} unidade(s) disponíveis</p></div></article>`,
+              )
+              .join("")
+          : '<div class="empty-category">Essa categoria está sendo preparada com carinho. Em breve, novidades por aqui! ♡</div>';
+        document.querySelectorAll(".buy").forEach((b) =>
+          b.addEventListener("click", () => {
+            const card = b.closest(".card"),
+              open = !card.classList.contains("open");
+            document.querySelectorAll(".card.open").forEach((c) => {
+              c.classList.remove("open");
+              c.querySelector(".buy").setAttribute("aria-expanded", "false");
+              c.querySelector(".buy").innerHTML = "Ver detalhes <span>＋</span>";
+            });
+            if (open) {
+              card.classList.add("open");
+              b.setAttribute("aria-expanded", "true");
+              b.innerHTML = "Fechar <span>−</span>";
+            }
+          }),
+        );
+      }
+      function animateCategorySwitch() {
+        const grid = document.querySelector("#productGrid");
+        grid.classList.remove("category-switching");
+        void grid.offsetWidth;
+        grid.classList.add("category-switching");
+      }
+      render();
+      document.querySelectorAll(".category-tab").forEach((tab) =>
+        tab.addEventListener("click", () => {
+          document
+            .querySelectorAll(".category-tab")
+            .forEach((t) => t.setAttribute("aria-pressed", "false"));
+          tab.setAttribute("aria-pressed", "true");
+          render(tab.dataset.category);
+          updateProductLimits();
+          animateCategorySwitch();
+        }),
+      );
+
+      // Sacola e controle de quantidades
+      const cartDrawer = document.querySelector("#cartDrawer");
+      const cartBackdrop = document.querySelector("#cartBackdrop");
+      const cartItems = document.querySelector("#cartItems");
+      const cartTotal = document.querySelector("#cartTotal");
+      const cartCount = document.querySelector("#cartCount");
+      const checkoutFeedback = document.querySelector("#checkoutFeedback");
+      const checkoutInstagram = document.querySelector("#checkoutInstagram");
+      const instagramOrder = document.querySelector("#instagramOrder");
+      const orderMessagePreview = document.querySelector("#orderMessagePreview");
+      const copyInstagramOrder = document.querySelector("#copyInstagramOrder");
+      const instagramOrderStatus = document.querySelector("#instagramOrderStatus");
+      const instagramHandle = encodeURIComponent(INSTAGRAM_USERNAME);
+      document.querySelector("#openInstagramChat").href = "https://ig.me/m/" + instagramHandle;
+      document.querySelector("#orderInstagramFallback").href =
+        "https://www.instagram.com/" + instagramHandle + "/";
+      let cart = new Map();
+      try {
+        const saved = JSON.parse(localStorage.getItem("bunniniStoreCart") || "{}");
+        for (const [id, qty] of Object.entries(saved)) {
+          const product = products.find((p) => p.id === id);
+          if (product && qty > 0) cart.set(id, Math.min(product.stock, Math.floor(qty)));
+        }
+      } catch {}
+      function money(cents) {
+        return (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+      }
+      function cents(price) {
+        return Math.round(
+          Number(price.replace("R$", "").trim().replace(/\./g, "").replace(",", ".")) * 100,
+        );
+      }
+      function openCart() {
+        cartDrawer.classList.add("open");
+        cartBackdrop.classList.add("show");
+        cartDrawer.setAttribute("aria-hidden", "false");
+        document.body.classList.add("cart-open");
+      }
+      function closeCart() {
+        cartDrawer.classList.remove("open");
+        cartBackdrop.classList.remove("show");
+        cartDrawer.setAttribute("aria-hidden", "true");
+        document.body.classList.remove("cart-open");
+      }
+      function updateProductLimits() {
+        document.querySelectorAll(".card[data-id]").forEach((card) => {
+          const p = products.find((item) => item.id === card.dataset.id);
+          if (!p) return;
+          const remaining = Math.max(0, p.stock - (cart.get(p.id) || 0));
+          const input = card.querySelector(".qty-input");
+          const add = card.querySelector(".add-to-cart");
+          const note = card.querySelector(".ig-note");
+          if (input) {
+            input.max = String(Math.max(1, remaining));
+            input.disabled = remaining === 0;
+            input.value = String(
+              Math.min(Math.max(1, Number(input.value) || 1), Math.max(1, remaining)),
+            );
+          }
+          if (add) {
+            add.disabled = remaining === 0;
+            add.textContent = remaining === 0 ? "Estoque no limite" : "Adicionar ao pedido ♡";
+          }
+          if (note)
+            note.textContent =
+              remaining === 0
+                ? "Você já adicionou todas as unidades disponíveis"
+                : remaining + " unidade(s) disponíveis";
+        });
+      }
+      function drawCart() {
+        let units = 0,
+          total = 0;
+        const rows = [];
+        for (const [id, qty] of cart) {
+          const p = products.find((item) => item.id === id);
+          if (!p) continue;
+          units += qty;
+          const subtotal = cents(p.price) * qty;
+          total += subtotal;
+          rows.push(
+            '<div class="cart-line"><div><div class="cart-line-name">' +
+              p.name +
+              '</div><div class="cart-line-price">' +
+              money(cents(p.price)) +
+              ' cada</div></div><div class="cart-line-tools"><button class="qty-btn" type="button" data-cart-step="-1" data-id="' +
+              p.id +
+              '" aria-label="Diminuir ' +
+              p.name +
+              '">−</button><input class="cart-qty" type="number" min="1" max="' +
+              p.stock +
+              '" value="' +
+              qty +
+              '" data-cart-quantity data-id="' +
+              p.id +
+              '" aria-label="Quantidade de ' +
+              p.name +
+              '"><button class="qty-btn" type="button" data-cart-step="1" data-id="' +
+              p.id +
+              '" aria-label="Aumentar ' +
+              p.name +
+              '">＋</button><button class="cart-remove" type="button" data-cart-remove data-id="' +
+              p.id +
+              '" aria-label="Remover ' +
+              p.name +
+              '">×</button></div><div class="cart-line-subtotal">' +
+              money(subtotal) +
+              "</div></div>",
+          );
+        }
+        cartItems.innerHTML = rows.length
+          ? rows.join("")
+          : '<div class="cart-empty">Sua sacolinha ainda está vazia.<br>Escolha seus favoritos no catálogo. ♡</div>';
+        cartTotal.textContent = money(total);
+        cartCount.textContent = units;
+        try {
+          localStorage.setItem("bunniniStoreCart", JSON.stringify(Object.fromEntries(cart)));
+        } catch {}
+        updateProductLimits();
+        checkoutFeedback.textContent = "";
+        instagramOrder.hidden = true;
+        checkoutInstagram.setAttribute("aria-expanded", "false");
+        orderMessagePreview.value = "";
+        instagramOrderStatus.textContent = "";
+      }
+      function setCartQuantity(id, qty) {
+        const p = products.find((item) => item.id === id);
+        if (!p) return;
+        if (qty <= 0) cart.delete(id);
+        else cart.set(id, Math.min(p.stock, Math.floor(qty)));
+        drawCart();
+      }
+      document.querySelector("#openCart").addEventListener("click", openCart);
+      document.querySelector("#closeCart").addEventListener("click", closeCart);
+      cartBackdrop.addEventListener("click", closeCart);
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeCart();
+      });
+      document.addEventListener("click", (e) => {
+        const productStep = e.target.closest("[data-qty-step]");
+        if (productStep) {
+          const input = productStep.closest(".quantity-control").querySelector(".qty-input");
+          const max = Number(input.max) || 1;
+          input.value = Math.max(
+            1,
+            Math.min(max, (Number(input.value) || 1) + Number(productStep.dataset.qtyStep)),
+          );
+          return;
+        }
+        const cartStep = e.target.closest("[data-cart-step]");
+        if (cartStep) {
+          const id = cartStep.dataset.id;
+          setCartQuantity(id, (cart.get(id) || 0) + Number(cartStep.dataset.cartStep));
+          return;
+        }
+        const remove = e.target.closest("[data-cart-remove]");
+        if (remove) {
+          cart.delete(remove.dataset.id);
+          drawCart();
+          return;
+        }
+        const add = e.target.closest(".add-to-cart");
+        if (add) {
+          const p = products.find((item) => item.id === add.dataset.id);
+          if (!p || p.stock < 1) return;
+          const input = add.closest(".details").querySelector(".qty-input");
+          const wanted = Math.max(1, Math.floor(Number(input.value) || 1));
+          const current = cart.get(p.id) || 0;
+          const accepted = Math.min(wanted, p.stock - current);
+          if (accepted < 1) {
+            openCart();
+            checkoutFeedback.textContent =
+              "Você já selecionou todas as unidades disponíveis deste item.";
+            return;
+          }
+          cart.set(p.id, current + accepted);
+          drawCart();
+          openCart();
+          if (accepted < wanted)
+            checkoutFeedback.textContent =
+              "Adicionamos somente as unidades que ainda estão disponíveis.";
+        }
+      });
+      document.addEventListener("change", (e) => {
+        if (e.target.matches("[data-cart-quantity]"))
+          setCartQuantity(
+            e.target.dataset.id,
+            Math.max(1, Math.floor(Number(e.target.value) || 1)),
+          );
+      });
+
+      // Resumo do pedido e canais de atendimento
+      function orderText() {
+        const lines = [];
+        let total = 0;
+        for (const [id, qty] of cart) {
+          const p = products.find((item) => item.id === id);
+          if (!p) continue;
+          const lineTotal = cents(p.price) * qty;
+          total += lineTotal;
+          lines.push(
+            "• " +
+              qty +
+              " × " +
+              p.name +
+              " (" +
+              money(cents(p.price)) +
+              " cada) — " +
+              money(lineTotal),
+          );
+        }
+        return (
+          "Olá! Gostaria de fazer este pedido na Bunnini Store:\n\n" +
+          lines.join("\n") +
+          "\n\nTotal: " +
+          money(total) +
+          "\nPodem confirmar a disponibilidade? ♡"
+        );
+      }
+      checkoutInstagram.addEventListener("click", () => {
+        if (!cart.size) {
+          checkoutFeedback.textContent = "Adicione algum produto ao pedido primeiro.";
+          return;
+        }
+        checkoutFeedback.textContent = "";
+        orderMessagePreview.value = orderText();
+        instagramOrder.hidden = false;
+        checkoutInstagram.setAttribute("aria-expanded", "true");
+        instagramOrderStatus.textContent = "Copie a mensagem e cole no chat para enviar o pedido.";
+        instagramOrder.scrollIntoView({ block: "nearest" });
+        copyInstagramOrder.focus({ preventScroll: true });
+      });
+
+      copyInstagramOrder.addEventListener("click", async () => {
+        const message = orderMessagePreview.value;
+        try {
+          await navigator.clipboard.writeText(message);
+          if (orderMessagePreview.value === message) {
+            instagramOrderStatus.textContent = "Mensagem copiada. Abra o chat e cole o pedido.";
+          }
+        } catch {
+          if (orderMessagePreview.value === message) {
+            orderMessagePreview.focus();
+            orderMessagePreview.select();
+            instagramOrderStatus.textContent =
+              "Texto selecionado. Use a opção Copiar do seu aparelho e depois abra o chat.";
+          }
+        }
+      });
+
+      document.querySelector("#checkoutWhatsApp").addEventListener("click", () => {
+        if (!cart.size) {
+          checkoutFeedback.textContent = "Adicione algum produto ao pedido primeiro.";
+          return;
+        }
+        const phone = WHATSAPP_PHONE.replace(/\D/g, "");
+        if (!phone) {
+          checkoutFeedback.textContent =
+            "Configure WHATSAPP_PHONE no início do index.html para abrir o WhatsApp da loja.";
+          return;
+        }
+        const message = orderText();
+        window.open(
+          "https://wa.me/" + phone + "?text=" + encodeURIComponent(message),
+          "_blank",
+          "noopener,noreferrer",
+        );
+      });
+      drawCart();
+    </script>
+  </body></html
+>
