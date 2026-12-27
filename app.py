@@ -3,6 +3,7 @@ import ipaddress
 import os
 import re
 import secrets
+import unicodedata
 from datetime import timedelta
 from pathlib import Path
 
@@ -59,6 +60,7 @@ def check_db():
         with connect() as connection:
             connection.execute("SELECT 1 FROM bunnini_accounts LIMIT 1")
             connection.execute("SELECT 1 FROM bunnini_auth_attempts LIMIT 1")
+            connection.execute("SELECT 1 FROM bunnini_products LIMIT 1")
     except psycopg.Error as error:
         raise click.ClickException(
             f"Falha ao verificar o banco ({type(error).__name__}). Confira a URL e o schema.sql."
@@ -84,17 +86,17 @@ def account_response():
 def start_session(account):
     session.clear()
     session.permanent = True
-    session["user"] = {"id": account["id"], "username": account["username"]}
+    session["user"] = {"id": account["id"], "username": account["username"], "is_admin": bool(account.get("is_admin"))}
     return account_response()
 
 
 @app.before_request
 def protect_account_api():
-    if not request.path.startswith("/api/account/"):
+    if not request.path.startswith(("/api/account/", "/api/admin/")):
         return None
     if not app.secret_key or not DATABASE_URL:
         return api_error("Serviço de contas indisponível. Tente mais tarde.", 503)
-    if request.method == "POST":
+    if request.method in {"POST", "PUT", "DELETE"}:
         if not request.is_json:
             return api_error("Envie os dados em JSON.", 415)
         expected = session.get("csrf", "")
@@ -106,7 +108,7 @@ def protect_account_api():
 @app.after_request
 def response_headers(response):
     response.headers["X-Content-Type-Options"] = "nosniff"
-    if request.path.startswith("/api/account/"):
+    if request.path.startswith(("/api/account/", "/api/admin/", "/api/products")):
         response.headers["Cache-Control"] = "no-store"
     return response
 
@@ -208,7 +210,7 @@ def register():
             INSERT INTO bunnini_accounts (username, email, password_hash)
             VALUES (%s, %s, %s)
             ON CONFLICT DO NOTHING
-            RETURNING id, username
+            RETURNING id, username, is_admin
             """,
             (username, email, password_hash),
         ).fetchone()
@@ -228,7 +230,7 @@ def login():
         if not reserve_attempt(connection, "login", 15):
             return api_error("Muitas tentativas. Aguarde alguns minutos.", 429)
         account = connection.execute(
-            "SELECT id, username, password_hash FROM bunnini_accounts WHERE username = %s",
+            "SELECT id, username, password_hash, is_admin FROM bunnini_accounts WHERE username = %s",
             (username,),
         ).fetchone()
     password_hash = account["password_hash"] if account else DUMMY_HASH
@@ -241,6 +243,175 @@ def login():
 def logout():
     session.clear()
     return account_response()
+
+
+PRODUCT_ARTS = {"bow", "scrunchie", "necklace", "star", "pearl", "bunny"}
+PRODUCT_FIELDS = "id, slug, name, price_cents, stock, tag, description, art, category, active, sort_order"
+
+
+def format_price(cents):
+    return f"R$ {cents // 100},{cents % 100:02d}"
+
+
+def public_product(row):
+    return {
+        "id": row["slug"],
+        "db_id": row["id"],
+        "name": row["name"],
+        "price": format_price(row["price_cents"]),
+        "price_cents": row["price_cents"],
+        "stock": row["stock"],
+        "tag": row["tag"],
+        "desc": row["description"],
+        "art": row["art"],
+        "category": row["category"],
+        "active": row["active"],
+    }
+
+
+def slugify(name):
+    normalized = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode()
+    slug = re.sub(r"[^a-z0-9]+", "-", normalized.lower()).strip("-")
+    return slug[:60] or "produto"
+
+
+def product_payload():
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        return None, "Envie os dados em JSON."
+    name = payload.get("name")
+    price_cents = payload.get("price_cents")
+    stock = payload.get("stock")
+    tag = payload.get("tag", "")
+    description = payload.get("description", "")
+    category = payload.get("category", "")
+    art = payload.get("art", "bow")
+    active = payload.get("active", True)
+    if not isinstance(name, str) or not 1 <= len(name.strip()) <= 80:
+        return None, "Informe um nome de 1 a 80 caracteres."
+    if isinstance(price_cents, bool) or not isinstance(price_cents, int) or not 0 <= price_cents <= 10_000_000:
+        return None, "Informe um preço válido."
+    if isinstance(stock, bool) or not isinstance(stock, int) or not 0 <= stock <= 100_000:
+        return None, "Informe um estoque válido."
+    for value, limit, label in ((tag, 40, "etiqueta"), (description, 500, "descrição"), (category, 40, "categoria")):
+        if not isinstance(value, str) or len(value) > limit:
+            return None, f"A {label} é longa demais."
+    if art not in PRODUCT_ARTS:
+        return None, "Escolha um desenho válido."
+    if not isinstance(active, bool):
+        return None, "Valor de ativo inválido."
+    fields = {
+        "name": name.strip(),
+        "price_cents": price_cents,
+        "stock": stock,
+        "tag": tag.strip(),
+        "description": description.strip(),
+        "category": category.strip(),
+        "art": art,
+        "active": active,
+    }
+    if any("<" in str(value) or ">" in str(value) for value in fields.values()):
+        return None, "Não use os caracteres < ou > nos campos."
+    return fields, None
+
+
+def require_admin(connection):
+    user = session.get("user")
+    if not user:
+        return None
+    account = connection.execute(
+        "SELECT id, username, is_admin FROM bunnini_accounts WHERE id = %s",
+        (user["id"],),
+    ).fetchone()
+    return account if account and account["is_admin"] else None
+
+
+@app.get("/admin")
+def admin_page():
+    return send_from_directory(ROOT / "templates", "admin.html")
+
+
+@app.get("/api/products")
+def list_products():
+    if not DATABASE_URL:
+        return api_error("Catálogo indisponível.", 503)
+    with connect() as connection:
+        rows = connection.execute(
+            f"SELECT {PRODUCT_FIELDS} FROM bunnini_products WHERE active ORDER BY sort_order, id"
+        ).fetchall()
+    return jsonify(products=[public_product(row) for row in rows])
+
+
+@app.get("/api/admin/products")
+def admin_list_products():
+    with connect() as connection:
+        if require_admin(connection) is None:
+            return api_error("Acesso restrito à administradora.", 403)
+        rows = connection.execute(
+            f"SELECT {PRODUCT_FIELDS} FROM bunnini_products ORDER BY sort_order, id"
+        ).fetchall()
+    return jsonify(products=[public_product(row) for row in rows])
+
+
+@app.post("/api/admin/products")
+def admin_create_product():
+    fields, message = product_payload()
+    if fields is None:
+        return api_error(message, 400)
+    slug = slugify(fields["name"])
+    with connect() as connection:
+        if require_admin(connection) is None:
+            return api_error("Acesso restrito à administradora.", 403)
+        try:
+            row = connection.execute(
+                """
+                INSERT INTO bunnini_products
+                    (slug, name, price_cents, stock, tag, description, art, category, active, sort_order)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s,
+                        (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM bunnini_products))
+                RETURNING """ + PRODUCT_FIELDS,
+                (slug, fields["name"], fields["price_cents"], fields["stock"], fields["tag"],
+                 fields["description"], fields["art"], fields["category"], fields["active"]),
+            ).fetchone()
+        except psycopg.errors.UniqueViolation:
+            return api_error("Já existe um produto com esse nome.", 409)
+    return jsonify(product=public_product(row)), 201
+
+
+@app.put("/api/admin/products/<int:product_id>")
+def admin_update_product(product_id):
+    fields, message = product_payload()
+    if fields is None:
+        return api_error(message, 400)
+    with connect() as connection:
+        if require_admin(connection) is None:
+            return api_error("Acesso restrito à administradora.", 403)
+        row = connection.execute(
+            """
+            UPDATE bunnini_products
+            SET name = %s, price_cents = %s, stock = %s, tag = %s, description = %s,
+                art = %s, category = %s, active = %s, updated_at = CURRENT_TIMESTAMP
+            WHERE id = %s
+            RETURNING """ + PRODUCT_FIELDS,
+            (fields["name"], fields["price_cents"], fields["stock"], fields["tag"],
+             fields["description"], fields["art"], fields["category"], fields["active"], product_id),
+        ).fetchone()
+    if row is None:
+        return api_error("Produto não encontrado.", 404)
+    return jsonify(product=public_product(row))
+
+
+@app.delete("/api/admin/products/<int:product_id>")
+def admin_delete_product(product_id):
+    with connect() as connection:
+        if require_admin(connection) is None:
+            return api_error("Acesso restrito à administradora.", 403)
+        row = connection.execute(
+            "DELETE FROM bunnini_products WHERE id = %s RETURNING id", (product_id,)
+        ).fetchone()
+    if row is None:
+        return api_error("Produto não encontrado.", 404)
+    return jsonify(deleted=True)
 
 
 if __name__ == "__main__":
