@@ -161,25 +161,20 @@ def reserve_attempt(connection, action, maximum):
 
 def credentials(min_password_length):
     payload = request.get_json(silent=True)
-    print(payload)
 
     if not isinstance(payload, dict):
-        print("1")
         return None, "Envie os dados em JSON."
     username, password = payload.get("username"), payload.get("password")
     if not isinstance(username, str) or not isinstance(password, str):
-        print("2")
         return None, "Usuário ou senha inválidos."
     username = username.strip()
 
     if not min_password_length <= len(password) <= 128:
-            print("3")  
             return None, "Use de 3 a 32 letras, números, pontos, hífens ou sublinhados no usuário e uma senha de 12 a 128 caracteres."
     
     if not USERNAME.fullmatch(username):
-        print("4")  
         return None, "Usuário inválido."
-    return username.lower(), password, payload
+    return (username.lower(), password, payload), None
 
 
 @app.get("/api/account/session")
@@ -224,7 +219,7 @@ def register():
 
 @app.post("/api/account/login")
 def login():
-    fields = credentials(min_password_length=1)
+    fields, msg = credentials(min_password_length=1)
     if fields is None:
         return api_error("Usuário ou senha inválidos.", 401)
     username, password, _ = fields
