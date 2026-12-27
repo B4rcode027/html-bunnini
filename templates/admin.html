@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Admin · Bunnini Store</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #fff7fa; color: #5b3a46; margin: 0; padding: 24px; }
+  main { max-width: 860px; margin: 0 auto; }
+  h1 { font-size: 1.5rem; }
+  .card { background: #fff; border: 1px solid #f3d3df; border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+  label { display: block; font-size: .85rem; margin: 8px 0 4px; }
+  input, select, textarea { width: 100%; box-sizing: border-box; padding: 8px; border: 1px solid #e8b9cb; border-radius: 8px; font: inherit; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  button { background: #dc7598; color: #fff; border: 0; border-radius: 999px; padding: 10px 18px; font: inherit; cursor: pointer; margin-top: 12px; }
+  button.danger { background: #fff; color: #b23a5e; border: 1px solid #b23a5e; margin-left: 8px; }
+  .status { min-height: 1.2em; font-size: .9rem; }
+  a { color: #b23a5e; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Painel de produtos ♡</h1>
+  <p><a href="/">← Voltar para a loja</a></p>
+  <p class="status" id="status">Carregando…</p>
+  <section id="panel" hidden>
+    <div class="card">
+      <h2>Novo produto</h2>
+      <form id="newProduct"></form>
+    </div>
+    <h2>Produtos cadastrados</h2>
+    <div id="products"></div>
+  </section>
+</main>
+<script>
+(() => {
+  const status = document.querySelector("#status");
+  const panel = document.querySelector("#panel");
+  const list = document.querySelector("#products");
+  const arts = [["bow","Laço"],["scrunchie","Scrunchie"],["necklace","Colar"],["star","Estrela"],["pearl","Pérola"],["bunny","Coelhinho"]];
+  const categories = ["Chaveiros","Brincos","PhotoCards","Blocos de nota"];
+  let csrf = "";
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  }
+
+  async function api(path, method, payload) {
+    const options = { method: method || "GET", credentials: "same-origin", cache: "no-store" };
+    if (payload !== undefined) {
+      options.headers = { "Content-Type": "application/json", "X-CSRF-Token": csrf };
+      options.body = JSON.stringify(payload);
+    }
+    const response = await fetch(path, options);
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || "Algo deu errado. Tente novamente.");
+    return data;
+  }
+
+  function fieldsHtml(p) {
+    const artOptions = arts.map(([value,label]) =>
+      `<option value="${value}"${p.art === value ? " selected" : ""}>${label}</option>`).join("");
+    return `
+      <label>Nome<input name="name" required maxlength="80" value="${escapeHtml(p.name || "")}"></label>
+      <div class="row">
+        <label>Preço (R$)<input name="price" required inputmode="decimal" value="${p.price_cents != null ? (p.price_cents/100).toFixed(2).replace(".",",") : ""}"></label>
+        <label>Estoque<input name="stock" required type="number" min="0" value="${p.stock != null ? p.stock : 0}"></label>
+      </div>
+      <div class="row">
+        <label>Etiqueta<input name="tag" maxlength="40" value="${escapeHtml(p.tag || "")}"></label>
+        <label>Categoria<input name="category" maxlength="40" list="categories" value="${escapeHtml(p.category || "")}"></label>
+      </div>
+      <datalist id="categories">${categories.map((c) => `<option value="${c}">`).join("")}</datalist>
+      <label>Desenho<select name="art">${artOptions}</select></label>
+      <label>Descrição<textarea name="description" maxlength="500" rows="3">${escapeHtml(p.desc || "")}</textarea></label>
+      <label><input type="checkbox" name="active" style="width:auto" ${p.active === false ? "" : "checked"}> Visível na loja</label>`;
+  }
+
+  function readForm(form) {
+    const data = new FormData(form);
+    const price = Number(String(data.get("price")).replace(/\./g, "").replace(",", "."));
+    if (!Number.isFinite(price) || price < 0) throw new Error("Preço inválido.");
+    return {
+      name: String(data.get("name") || "").trim(),
+      price_cents: Math.round(price * 100),
+      stock: Number(data.get("stock")),
+      tag: String(data.get("tag") || "").trim(),
+      category: String(data.get("category") || "").trim(),
+      art: String(data.get("art")),
+      description: String(data.get("description") || "").trim(),
+      active: data.get("active") === "on",
+    };
+  }
+
+  function productCard(p) {
+    const card = document.createElement("div");
+    card.className = "card";
+    const form = document.createElement("form");
+    form.innerHTML = fieldsHtml(p) + `<button type="submit">Salvar</button><button type="button" class="danger">Remover</button>`;
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      try {
+        await api("/api/admin/products/" + p.db_id, "PUT", readForm(form));
+        status.textContent = "Produto salvo: " + p.name;
+        load();
+      } catch (error) { status.textContent = error.message; }
+    });
+    form.querySelector(".danger").addEventListener("click", async () => {
+      if (!confirm("Remover " + p.name + " da loja?")) return;
+      try {
+        await api("/api/admin/products/" + p.db_id, "DELETE", {});
+        status.textContent = "Produto removido: " + p.name;
+        load();
+      } catch (error) { status.textContent = error.message; }
+    });
+    card.appendChild(form);
+    return card;
+  }
+
+  async function load() {
+    const data = await api("/api/admin/products");
+    list.innerHTML = "";
+    data.products.forEach((p) => list.appendChild(productCard(p)));
+    status.textContent = data.products.length + " produto(s) cadastrado(s).";
+  }
+
+  const newForm = document.querySelector("#newProduct");
+  newForm.innerHTML = fieldsHtml({}) + `<button type="submit">Adicionar produto</button>`;
+  newForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    try {
+      const created = await api("/api/admin/products", "POST", readForm(newForm));
+      status.textContent = "Produto adicionado: " + created.product.name;
+      newForm.reset();
+      load();
+    } catch (error) { status.textContent = error.message; }
+  });
+
+  (async () => {
+    try {
+      const session = await api("/api/account/session");
+      csrf = session.csrf;
+      if (!session.user) { status.innerHTML = 'Entre na sua conta na <a href="/">loja</a> e volte aqui.'; return; }
+      if (!session.user.is_admin) { status.textContent = "Esta conta não é administradora."; return; }
+      panel.hidden = false;
+      await load();
+    } catch (error) { status.textContent = error.message; }
+  })();
+})();
+</script>
+</body>
+</html>
