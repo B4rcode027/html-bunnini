@@ -72,6 +72,17 @@
     account = session.user;
     csrf = session.csrf;
     loginLabel.textContent = account ? "Minha conta" : "Entrar";
+    const existingAdminLink = document.querySelector("#adminLink");
+    if (account && account.is_admin && !existingAdminLink) {
+      const adminLink = document.createElement("a");
+      adminLink.id = "adminLink";
+      adminLink.href = "/admin";
+      adminLink.textContent = "Admin";
+      adminLink.className = "login";
+      openButton.parentElement.appendChild(adminLink);
+    } else if ((!account || !account.is_admin) && existingAdminLink) {
+      existingAdminLink.remove();
+    }
   }
 
   async function api(path, payload) {
