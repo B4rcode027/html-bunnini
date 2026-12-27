@@ -211,7 +211,7 @@
       const WHATSAPP_PHONE = "5585992082643"; // DDI + DDD + número, somente dígitos. Ex.: 5511999999999
 
       // Catálogo de produtos e desenhos
-      const products = [
+      let products = [
         {
           id: "laço",
           name: "Laço Doce Rosa",
@@ -314,6 +314,17 @@
         grid.classList.add("category-switching");
       }
       render();
+      fetch("/api/products")
+        .then((response) => (response.ok ? response.json() : null))
+        .then((data) => {
+          if (data && Array.isArray(data.products) && data.products.length) {
+            products = data.products;
+            const pressed = document.querySelector('.category-tab[aria-pressed="true"]');
+            render(pressed ? pressed.dataset.category : "Todos");
+            updateProductLimits();
+          }
+        })
+        .catch(() => {});
       document.querySelectorAll(".category-tab").forEach((tab) =>
         tab.addEventListener("click", () => {
           document
