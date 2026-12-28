@@ -20,6 +20,7 @@
   body { margin: 0; background: var(--bg); color: var(--ink); font-family: "DM Sans", system-ui, sans-serif; }
   button, input, select, textarea { font: inherit; }
   button { cursor: pointer; }
+  .icon { width: 20px; height: 20px; flex: 0 0 auto; display: inline-block; vertical-align: middle; }
   button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible {
     outline: 3px solid rgba(232,111,151,.35); outline-offset: 2px;
   }
@@ -64,7 +65,7 @@
     width: min(310px,78vw); padding: 12px 16px 12px 40px; border: 1px solid var(--line);
     border-radius: 999px; background: #fff; color: var(--ink);
   }
-  .search span { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+  .search .icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--muted); pointer-events: none; }
   .primary {
     border: 0; border-radius: 999px; padding: 12px 19px; color: #fff; font-weight: 800;
     background: linear-gradient(135deg,#f28bab,var(--pink-dark)); box-shadow: 0 10px 22px rgba(207,79,124,.25);
@@ -77,7 +78,8 @@
   .auth-card a { color: var(--pink-dark); font-weight: 800; }
   .summary { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 14px; margin: 26px 0 20px; }
   .summary-card { background: #fff; border: 1px solid var(--line); border-radius: 19px; padding: 17px; box-shadow: var(--shadow); display: flex; gap: 13px; align-items: center; }
-  .summary-icon { width: 46px; height: 46px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; background: var(--pink-soft); font-size: 21px; }
+  .summary-icon { width: 46px; height: 46px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; background: var(--pink-soft); color: var(--pink-dark); }
+  .summary-icon .icon { width: 23px; height: 23px; }
   .summary-card span { display: block; color: var(--muted); font-size: 13px; }
   .summary-card strong { display: block; font-size: 25px; line-height: 1.1; }
   .summary-card small { color: var(--muted); }
@@ -87,7 +89,8 @@
   .chip.active { background: #ffe3ed; border-color: #f3b7ca; color: var(--pink-dark); }
   .sort { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 10px 13px; color: var(--ink); }
   .view-toggle { display: flex; border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 3px; }
-  .view-toggle button { border: 0; background: transparent; border-radius: 999px; padding: 7px 11px; color: var(--muted); font-weight: 800; }
+  .view-toggle button { border: 0; background: transparent; border-radius: 999px; padding: 7px 11px; color: var(--muted); font-weight: 800; display: grid; place-items: center; }
+  .view-toggle .icon { width: 18px; height: 18px; }
   .view-toggle button.active { background: var(--pink-soft); color: var(--pink-dark); }
   .grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(245px,1fr)); gap: 17px; }
   .product-card { background: #fff; border: 1px solid var(--line); border-radius: 21px; overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; }
@@ -113,6 +116,8 @@
   .card-body h2 { margin: 0; font-size: 19px; line-height: 1.2; }
   .price { color: var(--pink-dark); font-size: 21px; font-weight: 900; }
   .stock-line { display: flex; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 13px; }
+  .stock-line .stock-count { display: inline-flex; align-items: center; gap: 6px; }
+  .stock-line .icon { width: 15px; height: 15px; }
   .stock-bar { height: 6px; border-radius: 999px; background: #f7e3ea; overflow: hidden; }
   .stock-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg,#f29ab7,var(--pink-dark)); }
   .stock-bar.low i { background: #eda33d; }
@@ -129,7 +134,8 @@
   .switch input:checked + i:after { transform: translateX(20px); }
   .switch input:focus-visible + i { outline: 3px solid rgba(232,111,151,.35); outline-offset: 2px; }
   .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: auto; padding-top: 5px; }
-  .edit-btn, .delete-btn { border-radius: 999px; padding: 10px 12px; font-weight: 800; }
+  .edit-btn, .delete-btn { border-radius: 999px; padding: 10px 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+  .edit-btn .icon, .delete-btn .icon { width: 17px; height: 17px; }
   .edit-btn { border: 1px solid #f0b7ca; background: #fff; color: var(--pink-dark); }
   .delete-btn { border: 1px solid #ffdce7; background: #fff0f5; color: var(--pink-dark); }
   .grid.list { grid-template-columns: 1fr; }
@@ -154,6 +160,8 @@
   .photo-picker p { margin: 0 0 13px; color: var(--muted); font-size: 13px; line-height: 1.45; }
   .photo-actions { display: flex; gap: 8px; flex-wrap: wrap; }
   .secondary { border: 1px solid #f0b7ca; background: #fff; color: var(--pink-dark); border-radius: 999px; padding: 10px 15px; font-weight: 800; }
+  .with-icon { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+  .with-icon .icon { width: 18px; height: 18px; }
   .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
   .field { display: grid; gap: 6px; color: var(--muted); font-size: 13px; font-weight: 700; }
   .field.full { grid-column: 1/-1; }
@@ -207,6 +215,7 @@
       text-decoration: none; text-align: center; font-size: 11px; font-weight: 800;
     }
     .bottom-nav .active { background: var(--pink-soft); color: var(--pink-dark); }
+    .bottom-nav .icon { width: 21px; height: 21px; display: block; margin: 0 auto 3px; }
     .toast { bottom: 92px; }
   }
   @media (max-width: 430px) {
@@ -219,6 +228,27 @@
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="icon-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10.5 9-7.5 9 7.5"/><path d="M5.5 9.5V21h13V9.5"/><path d="M9.5 21v-6h5v6"/></symbol>
+    <symbol id="icon-bag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 12.2a1.8 1.8 0 0 1-1.8 1.8H8A1.8 1.8 0 0 1 6.2 20.2L5 8Z"/><path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"/></symbol>
+    <symbol id="icon-clipboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 4.5V3h6v1.5M9 10h6M9 14h6M9 18h4"/></symbol>
+    <symbol id="icon-box" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/><path d="m4.5 7.5 7.5 4.2 7.5-4.2M12 11.7V21"/></symbol>
+    <symbol id="icon-ticket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2.5 2.5 0 0 0 0 5v1a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-1a2.5 2.5 0 0 0 0-5V8Z"/><path d="M13 6v2M13 11v2M13 16v2"/></symbol>
+    <symbol id="icon-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5S4 15.8 4 9.9A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.9c0 5.9-8 10.6-8 10.6Z"/></symbol>
+    <symbol id="icon-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></symbol>
+    <symbol id="icon-external" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4 11 13"/><path d="M19 13.5V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h6.5"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.6"/><path d="m16 16 4.3 4.3"/></symbol>
+    <symbol id="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="icon-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 22 20.5H2L12 3.5Z"/><path d="M12 10v4.5M12 17.8h.01"/></symbol>
+    <symbol id="icon-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="icon-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+    <symbol id="icon-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.5" r="3.5"/></symbol>
+    <symbol id="icon-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16.8 4.2a2.1 2.1 0 0 1 3 3L8 19l-4 1 1-4L16.8 4.2Z"/><path d="m14.5 6.5 3 3"/></symbol>
+    <symbol id="icon-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4h5v3M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/></symbol>
+    <symbol id="icon-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+  </defs>
+</svg>
 <div class="app">
   <aside class="sidebar" aria-label="Menu do painel">
     <a class="brand" href="/" aria-label="Bunnini Store, voltar para a loja">
@@ -226,14 +256,14 @@
       <strong>Bunnini</strong><span>STORE</span>
     </a>
     <nav class="nav">
-      <button type="button" data-nav="overview">⌂ Visão geral</button>
-      <button type="button" class="active" data-nav="products">🛍 Produtos</button>
-      <button type="button" disabled title="Em breve">▤ Pedidos <span class="soon">em breve</span></button>
-      <button type="button" data-nav="stock">▦ Estoque</button>
-      <button type="button" disabled title="Em breve">◇ Cupons <span class="soon">em breve</span></button>
-      <button type="button" disabled title="Em breve">♡ Clientes <span class="soon">em breve</span></button>
-      <button type="button" disabled title="Em breve">▥ Relatórios <span class="soon">em breve</span></button>
-      <a href="/">↗ Ver loja</a>
+      <button type="button" data-nav="overview"><svg class="icon" aria-hidden="true"><use href="#icon-home"></use></svg> Visão geral</button>
+      <button type="button" class="active" data-nav="products"><svg class="icon" aria-hidden="true"><use href="#icon-bag"></use></svg> Produtos</button>
+      <button type="button" disabled title="Em breve"><svg class="icon" aria-hidden="true"><use href="#icon-clipboard"></use></svg> Pedidos <span class="soon">em breve</span></button>
+      <button type="button" data-nav="stock"><svg class="icon" aria-hidden="true"><use href="#icon-box"></use></svg> Estoque</button>
+      <button type="button" disabled title="Em breve"><svg class="icon" aria-hidden="true"><use href="#icon-ticket"></use></svg> Cupons <span class="soon">em breve</span></button>
+      <button type="button" disabled title="Em breve"><svg class="icon" aria-hidden="true"><use href="#icon-heart"></use></svg> Clientes <span class="soon">em breve</span></button>
+      <button type="button" disabled title="Em breve"><svg class="icon" aria-hidden="true"><use href="#icon-chart"></use></svg> Relatórios <span class="soon">em breve</span></button>
+      <a href="/"><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg> Ver loja</a>
     </nav>
     <div class="tip">
       <strong>Dica do dia ♡</strong>
@@ -258,7 +288,7 @@
         <p>Gerencie seus acessórios com carinho.</p>
       </div>
       <div class="header-actions">
-        <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Buscar produto..." aria-label="Buscar produto" /></label>
+        <label class="search"><svg class="icon" aria-hidden="true"><use href="#icon-search"></use></svg><input id="search" type="search" placeholder="Buscar produto..." aria-label="Buscar produto" /></label>
         <button class="primary" id="newProduct" type="button">+ Novo produto</button>
       </div>
     </header>
@@ -267,10 +297,10 @@
 
     <section id="panel" hidden>
       <div class="summary" aria-label="Resumo dos produtos">
-        <article class="summary-card"><span class="summary-icon">🛍</span><div><span>Total de produtos</span><strong id="totalProducts">0</strong><small>cadastrados</small></div></article>
-        <article class="summary-card"><span class="summary-icon">▦</span><div><span>Em estoque</span><strong id="totalStock">0</strong><small>unidades</small></div></article>
-        <article class="summary-card"><span class="summary-icon">♡</span><div><span>Visíveis na loja</span><strong id="visibleProducts">0</strong><small>produtos ativos</small></div></article>
-        <article class="summary-card"><span class="summary-icon">!</span><div><span>Estoque baixo</span><strong id="lowStock">0</strong><small>precisam de atenção</small></div></article>
+        <article class="summary-card"><span class="summary-icon"><svg class="icon" aria-hidden="true"><use href="#icon-bag"></use></svg></span><div><span>Total de produtos</span><strong id="totalProducts">0</strong><small>cadastrados</small></div></article>
+        <article class="summary-card"><span class="summary-icon"><svg class="icon" aria-hidden="true"><use href="#icon-box"></use></svg></span><div><span>Em estoque</span><strong id="totalStock">0</strong><small>unidades</small></div></article>
+        <article class="summary-card"><span class="summary-icon"><svg class="icon" aria-hidden="true"><use href="#icon-eye"></use></svg></span><div><span>Visíveis na loja</span><strong id="visibleProducts">0</strong><small>produtos ativos</small></div></article>
+        <article class="summary-card"><span class="summary-icon"><svg class="icon" aria-hidden="true"><use href="#icon-alert"></use></svg></span><div><span>Estoque baixo</span><strong id="lowStock">0</strong><small>precisam de atenção</small></div></article>
       </div>
 
       <div class="toolbar">
@@ -283,8 +313,8 @@
           <option value="stock-asc">Ordenar: Menor estoque</option>
         </select>
         <div class="view-toggle" aria-label="Modo de exibição">
-          <button type="button" class="active" data-view="grid" aria-label="Ver em grade">▦</button>
-          <button type="button" data-view="list" aria-label="Ver em lista">☰</button>
+          <button type="button" class="active" data-view="grid" aria-label="Ver em grade"><svg class="icon" aria-hidden="true"><use href="#icon-grid"></use></svg></button>
+          <button type="button" data-view="list" aria-label="Ver em lista"><svg class="icon" aria-hidden="true"><use href="#icon-list"></use></svg></button>
         </div>
       </div>
 
@@ -295,10 +325,10 @@
 </div>
 
 <nav class="bottom-nav" aria-label="Navegação do painel">
-  <button type="button" data-nav="overview">⌂<br />Início</button>
-  <button type="button" class="active" data-nav="products">🛍<br />Produtos</button>
-  <button type="button" id="mobileNew">＋<br />Novo</button>
-  <a href="/">↗<br />Loja</a>
+  <button type="button" data-nav="overview"><svg class="icon" aria-hidden="true"><use href="#icon-home"></use></svg>Início</button>
+  <button type="button" class="active" data-nav="products"><svg class="icon" aria-hidden="true"><use href="#icon-bag"></use></svg>Produtos</button>
+  <button type="button" id="mobileNew"><svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>Novo</button>
+  <a href="/"><svg class="icon" aria-hidden="true"><use href="#icon-external"></use></svg>Loja</a>
 </nav>
 
 <div class="modal-backdrop" id="modalBackdrop" hidden>
@@ -314,7 +344,7 @@
           <strong>Foto do produto</strong>
           <p>Escolha uma foto do celular ou computador. Ela será ajustada automaticamente para a loja carregar rapidinho.</p>
           <div class="photo-actions">
-            <button class="primary" id="chooseFormPhoto" type="button">📷 Escolher foto do produto</button>
+            <button class="primary with-icon" id="chooseFormPhoto" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-camera"></use></svg> Escolher foto do produto</button>
             <button class="secondary" id="removeFormPhoto" type="button" hidden>Remover foto</button>
           </div>
         </div>
@@ -361,7 +391,7 @@
     pearl: '<svg viewBox="0 0 160 160" aria-hidden="true"><path d="M55 39c0-9 6-15 14-15 9 0 15 7 15 16v31M76 74c-13 0-23 10-23 23v23M95 48c0-9 6-15 14-15 9 0 15 7 15 16v31M116 83c-13 0-23 10-23 23v13" fill="none" stroke="#c6a15a" stroke-width="5"/><circle cx="53" cy="128" r="13" fill="#fffdf8" stroke="#d8c593" stroke-width="3"/><circle cx="93" cy="132" r="13" fill="#fffdf8" stroke="#d8c593" stroke-width="3"/></svg>',
     bunny: '<svg viewBox="0 0 160 160" aria-hidden="true"><path d="M55 58C37 28 44 14 53 14c14 0 19 23 23 40m27 4c19-30 12-44 3-44-14 0-19 23-23 40" fill="#fff" stroke="#eab3c5" stroke-width="3"/><ellipse cx="80" cy="92" rx="42" ry="38" fill="#fff" stroke="#eab3c5" stroke-width="3"/><circle cx="65" cy="88" r="3" fill="#70535d"/><circle cx="95" cy="88" r="3" fill="#70535d"/><path d="M77 96q3 4 6 0" fill="none" stroke="#cf829b" stroke-width="2"/><circle cx="56" cy="98" r="6" fill="#f4c1d1"/><circle cx="104" cy="98" r="6" fill="#f4c1d1"/></svg>'
   };
-  const cameraIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+  const cameraIcon = '<svg class="icon" aria-hidden="true"><use href="#icon-camera"></use></svg>';
   let products = [], csrf = "", category = "Todos", editing = null;
   let pendingImage, photoTarget = null, toastTimer;
 
@@ -447,7 +477,7 @@
         <span class="category">${escapeHtml(p.category || "Sem categoria")}</span>
         <h2>${escapeHtml(p.name)}</h2>
         <span class="price">${escapeHtml(p.price)}</span>
-        <div class="stock-line"><span>▦ ${p.stock} em estoque</span>${low ? "<span>Atenção</span>" : ""}</div>
+        <div class="stock-line"><span class="stock-count"><svg class="icon" aria-hidden="true"><use href="#icon-box"></use></svg> ${p.stock} em estoque</span>${low ? "<span>Atenção</span>" : ""}</div>
         <div class="stock-bar${low ? " low" : ""}"><i style="width:${percent}%"></i></div>
         <div class="quick-row">
           <div class="stock-control" aria-label="Ajustar estoque de ${escapeHtml(p.name)}">
@@ -460,8 +490,8 @@
           </label>
         </div>
         <div class="card-actions">
-          <button class="edit-btn" type="button" data-action="edit">✎ Editar</button>
-          <button class="delete-btn" type="button" data-action="delete">🗑 Remover</button>
+          <button class="edit-btn" type="button" data-action="edit"><svg class="icon" aria-hidden="true"><use href="#icon-edit"></use></svg> Editar</button>
+          <button class="delete-btn" type="button" data-action="delete"><svg class="icon" aria-hidden="true"><use href="#icon-trash"></use></svg> Remover</button>
         </div>
       </div>
     </article>`;
