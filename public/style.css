@@ -326,6 +326,38 @@ h1 em {
   font-size: 11px;
   letter-spacing: 0.4px;
 }
+.hero-banner {
+  max-width: 1160px;
+  margin: 24px auto 26px;
+  padding: 0 28px;
+}
+.hero-banner img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto;
+  object-fit: contain;
+  border-radius: 20px;
+  box-shadow: 0 12px 32px #71394a12;
+}
+@media (max-width: 760px) {
+  .hero-banner {
+    margin: 16px auto 20px;
+    padding: 0 18px;
+  }
+  .hero-banner img {
+    border-radius: 16px;
+  }
+}
+@media (max-width: 480px) {
+  .hero-banner {
+    margin: 10px auto 16px;
+    padding: 0 12px;
+  }
+  .hero-banner img {
+    border-radius: 12px;
+  }
+}
 .products {
   max-width: 1160px;
   margin: 0 auto;
