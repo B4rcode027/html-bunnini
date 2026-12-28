@@ -66,8 +66,8 @@ header {
   top: 50%;
   transform: translate(-50%, -50%);
   display: block;
-  width: 96px;
-  height: 96px;
+  width: 200px;
+  height: 200px;
   object-fit: contain;
   max-width: none;
 }
@@ -1135,8 +1135,8 @@ footer p {
   top: 50%;
   transform: translate(-50%, -50%);
   display: block;
-  width: 84px;
-  height: 84px;
+  width: 200px;
+  height: 200px;
   object-fit: contain;
   max-width: none;
 }
@@ -1278,8 +1278,8 @@ textarea {
   top: 50%;
   transform: translate(-50%, -50%);
   display: block;
-  width: 70px;
-  height: 70px;
+  width: 200px;
+  height: 200px;
   object-fit: contain;
   max-width: none;
 }
