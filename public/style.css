@@ -335,8 +335,10 @@ h1 em {
   display: block;
   width: 100%;
   height: auto;
+  max-height: 560px;
   margin: 0 auto;
-  object-fit: contain;
+  object-fit: cover;
+  object-position: center;
   border-radius: 20px;
   box-shadow: 0 12px 32px #71394a12;
 }
