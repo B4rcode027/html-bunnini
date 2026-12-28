@@ -19,7 +19,7 @@
       href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/style.css?v=3" />
   </head>
   <body>
     <header>
@@ -258,6 +258,9 @@
       const PAGE_CATEGORY = document.querySelector("#inicio").dataset.pageCategory || "";
       const productSearch = document.querySelector("#productSearch");
       const clearProductSearch = document.querySelector("#clearProductSearch");
+      function escapeHtml(value) {
+        return String(value ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+      }
       function normalizeSearchText(value) {
         return String(value || "")
           .normalize("NFD")
@@ -276,8 +279,12 @@
         document.querySelector("#productGrid").innerHTML = visible.length
           ? visible
               .map(
-                (p) =>
-                  `<article class="card" data-id="${p.id}"><div class="product-art"><span class="tag">${p.tag}</span>${drawings[p.art]}</div><div class="card-info"><div class="product-top"><h3>${p.name}</h3><span class="price">${p.price}</span></div><p class="desc">${p.desc}</p><div class="card-bottom"><span class="stock ${p.stock < 5 ? "low" : ""}">${p.stock < 5 ? "só " + p.stock + " disponíveis" : p.stock + " em estoque"}</span><button class="buy" aria-expanded="false">Ver detalhes <span>＋</span></button></div></div><div class="details"><p>${p.desc} Uma escolha linda para presentear ou se presentear. ♡</p><div class="quantity-row"><span>Quantidade</span><div class="quantity-control"><button class="qty-btn" type="button" data-qty-step="-1" aria-label="Diminuir quantidade">−</button><input class="qty-input" type="number" min="1" max="${p.stock}" value="1" aria-label="Quantidade de ${p.name}"><button class="qty-btn" type="button" data-qty-step="1" aria-label="Aumentar quantidade">＋</button></div></div><button class="add-to-cart" type="button" data-id="${p.id}">Adicionar ao pedido ♡</button><p class="ig-note">${p.stock} unidade(s) disponíveis</p></div></article>`,
+                (p) => {
+                  const media = p.image_url
+                    ? `<img class="product-photo" src="${escapeHtml(p.image_url)}" alt="Foto de ${escapeHtml(p.name)}" loading="lazy" />`
+                    : drawings[p.art] || drawings.bow;
+                  return `<article class="card" data-id="${p.id}"><div class="product-art"><span class="tag">${p.tag}</span>${media}</div><div class="card-info"><div class="product-top"><h3>${p.name}</h3><span class="price">${p.price}</span></div><p class="desc">${p.desc}</p><div class="card-bottom"><span class="stock ${p.stock < 5 ? "low" : ""}">${p.stock < 5 ? "só " + p.stock + " disponíveis" : p.stock + " em estoque"}</span><button class="buy" aria-expanded="false">Ver detalhes <span>＋</span></button></div></div><div class="details"><p>${p.desc} Uma escolha linda para presentear ou se presentear. ♡</p><div class="quantity-row"><span>Quantidade</span><div class="quantity-control"><button class="qty-btn" type="button" data-qty-step="-1" aria-label="Diminuir quantidade">−</button><input class="qty-input" type="number" min="1" max="${p.stock}" value="1" aria-label="Quantidade de ${p.name}"><button class="qty-btn" type="button" data-qty-step="1" aria-label="Aumentar quantidade">＋</button></div></div><button class="add-to-cart" type="button" data-id="${p.id}">Adicionar ao pedido ♡</button><p class="ig-note">${p.stock} unidade(s) disponíveis</p></div></article>`;
+                },
               )
               .join("")
           : query

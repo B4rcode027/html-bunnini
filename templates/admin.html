@@ -2,51 +2,378 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Admin · Bunnini Store</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Painel de produtos · Bunnini Store</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
 <style>
-  body { font-family: system-ui, sans-serif; background: #fff7fa; color: #5b3a46; margin: 0; padding: 24px; }
-  main { max-width: 860px; margin: 0 auto; }
-  h1 { font-size: 1.5rem; }
-  .card { background: #fff; border: 1px solid #f3d3df; border-radius: 16px; padding: 16px; margin-bottom: 16px; }
-  label { display: block; font-size: .85rem; margin: 8px 0 4px; }
-  input, select, textarea { width: 100%; box-sizing: border-box; padding: 8px; border: 1px solid #e8b9cb; border-radius: 8px; font: inherit; }
-  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  button { background: #dc7598; color: #fff; border: 0; border-radius: 999px; padding: 10px 18px; font: inherit; cursor: pointer; margin-top: 12px; }
-  button.danger { background: #fff; color: #b23a5e; border: 1px solid #b23a5e; margin-left: 8px; }
-  .status { min-height: 1.2em; font-size: .9rem; }
-  a { color: #b23a5e; }
+  :root {
+    --bg: #fff8fa; --panel: #ffffff; --ink: #59313f; --muted: #92707d;
+    --pink: #e86f97; --pink-dark: #cf4f7c; --pink-soft: #ffe9f1;
+    --line: #f4d5df; --green: #dff5e8; --green-ink: #24724c;
+    --amber: #fff0d6; --amber-ink: #9a6414; --shadow: 0 14px 36px rgba(113,57,74,.09);
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "DM Sans", system-ui, sans-serif; }
+  button, input, select, textarea { font: inherit; }
+  button { cursor: pointer; }
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible {
+    outline: 3px solid rgba(232,111,151,.35); outline-offset: 2px;
+  }
+  .app { display: grid; grid-template-columns: 248px minmax(0,1fr); min-height: 100vh; }
+  .sidebar {
+    position: sticky; top: 0; height: 100vh; overflow-y: auto; padding: 24px 18px;
+    background: linear-gradient(180deg,#fff,#fff5f8); border-right: 1px solid var(--line);
+    display: flex; flex-direction: column; gap: 22px;
+  }
+  .brand { text-align: center; color: inherit; text-decoration: none; }
+  .brand img { width: 112px; height: 82px; object-fit: contain; display: block; margin: 0 auto; }
+  .brand strong { display: block; font-family: "Playfair Display", serif; font-size: 29px; line-height: 1; }
+  .brand span { color: var(--pink-dark); font-size: 11px; font-weight: 800; letter-spacing: 5px; }
+  .nav { display: grid; gap: 5px; }
+  .nav button, .nav a {
+    display: flex; align-items: center; gap: 11px; width: 100%; padding: 11px 13px;
+    border: 0; border-radius: 13px; background: transparent; color: var(--ink);
+    text-decoration: none; text-align: left; font-weight: 600;
+  }
+  .nav button:hover, .nav a:hover { background: var(--pink-soft); }
+  .nav .active { background: linear-gradient(90deg,#ffdce8,#ffeef4); color: var(--pink-dark); }
+  .nav .soon { margin-left: auto; color: var(--muted); font-size: 10px; font-weight: 700; text-transform: uppercase; }
+  .nav button:disabled { opacity: .52; cursor: not-allowed; }
+  .tip { margin-top: auto; background: #ffeef4; border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
+  .tip strong { display: block; margin-bottom: 5px; }
+  .tip p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.45; }
+  .user-box { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--line); padding-top: 15px; }
+  .avatar { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--pink-soft); font-size: 20px; }
+  .user-box div { min-width: 0; flex: 1; }
+  .user-box strong, .user-box span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .user-box span { color: var(--muted); font-size: 12px; }
+  .icon-btn { border: 1px solid var(--line); background: #fff; color: var(--pink-dark); border-radius: 999px; padding: 8px 11px; font-weight: 700; }
+  main { min-width: 0; padding: 28px clamp(18px,3vw,38px) 44px; }
+  .mobile-brand { display: none; }
+  .header { display: flex; align-items: flex-start; gap: 18px; flex-wrap: wrap; }
+  .header-copy { flex: 1 1 280px; }
+  h1 { margin: 0; font-size: clamp(29px,4vw,40px); line-height: 1.05; letter-spacing: -.03em; }
+  .header-copy p { margin: 7px 0 0; color: var(--muted); }
+  .header-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .search { position: relative; }
+  .search input {
+    width: min(310px,78vw); padding: 12px 16px 12px 40px; border: 1px solid var(--line);
+    border-radius: 999px; background: #fff; color: var(--ink);
+  }
+  .search span { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+  .primary {
+    border: 0; border-radius: 999px; padding: 12px 19px; color: #fff; font-weight: 800;
+    background: linear-gradient(135deg,#f28bab,var(--pink-dark)); box-shadow: 0 10px 22px rgba(207,79,124,.25);
+  }
+  .primary:hover { filter: brightness(1.03); }
+  .auth-card, .empty {
+    margin-top: 28px; background: #fff; border: 1px solid var(--line); border-radius: 22px;
+    padding: 28px; box-shadow: var(--shadow); text-align: center;
+  }
+  .auth-card a { color: var(--pink-dark); font-weight: 800; }
+  .summary { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 14px; margin: 26px 0 20px; }
+  .summary-card { background: #fff; border: 1px solid var(--line); border-radius: 19px; padding: 17px; box-shadow: var(--shadow); display: flex; gap: 13px; align-items: center; }
+  .summary-icon { width: 46px; height: 46px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 50%; background: var(--pink-soft); font-size: 21px; }
+  .summary-card span { display: block; color: var(--muted); font-size: 13px; }
+  .summary-card strong { display: block; font-size: 25px; line-height: 1.1; }
+  .summary-card small { color: var(--muted); }
+  .toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 8px 0 17px; }
+  .categories { display: flex; gap: 7px; flex-wrap: wrap; flex: 1; }
+  .chip { border: 1px solid transparent; background: transparent; color: var(--ink); border-radius: 999px; padding: 9px 14px; font-weight: 700; }
+  .chip.active { background: #ffe3ed; border-color: #f3b7ca; color: var(--pink-dark); }
+  .sort { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 10px 13px; color: var(--ink); }
+  .view-toggle { display: flex; border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 3px; }
+  .view-toggle button { border: 0; background: transparent; border-radius: 999px; padding: 7px 11px; color: var(--muted); font-weight: 800; }
+  .view-toggle button.active { background: var(--pink-soft); color: var(--pink-dark); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(245px,1fr)); gap: 17px; }
+  .product-card { background: #fff; border: 1px solid var(--line); border-radius: 21px; overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; }
+  .thumb { position: relative; aspect-ratio: 4/3; overflow: hidden; display: grid; place-items: center; background: linear-gradient(140deg,#fff4f7,#fbe3ec); }
+  .thumb > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .thumb > svg { width: 138px; height: 138px; filter: drop-shadow(0 10px 9px rgba(156,89,97,.16)); }
+  .badge { position: absolute; z-index: 3; top: 12px; left: 12px; padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; background: var(--green); color: var(--green-ink); }
+  .badge.low { background: var(--amber); color: var(--amber-ink); }
+  .badge.hidden-product { background: #eee7ea; color: #755d67; }
+  .photo-btn {
+    position: absolute; z-index: 4; right: 11px; bottom: 11px; display: inline-flex; align-items: center; gap: 6px;
+    min-height: 40px; padding: 8px 12px; border: 1px solid rgba(207,79,124,.28); border-radius: 999px;
+    background: rgba(255,255,255,.94); color: var(--pink-dark); font-size: 13px; font-weight: 800;
+    box-shadow: 0 7px 18px rgba(89,49,63,.16); backdrop-filter: blur(5px);
+  }
+  .photo-btn svg { width: 17px; height: 17px; flex: 0 0 auto; }
+  .remove-photo {
+    position: absolute; z-index: 4; top: 11px; right: 11px; width: 34px; height: 34px;
+    border: 1px solid var(--line); border-radius: 50%; background: rgba(255,255,255,.94); color: var(--pink-dark); font-weight: 900;
+  }
+  .card-body { padding: 16px; display: flex; flex-direction: column; gap: 9px; flex: 1; }
+  .category { color: var(--pink-dark); font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+  .card-body h2 { margin: 0; font-size: 19px; line-height: 1.2; }
+  .price { color: var(--pink-dark); font-size: 21px; font-weight: 900; }
+  .stock-line { display: flex; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 13px; }
+  .stock-bar { height: 6px; border-radius: 999px; background: #f7e3ea; overflow: hidden; }
+  .stock-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg,#f29ab7,var(--pink-dark)); }
+  .stock-bar.low i { background: #eda33d; }
+  .quick-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 3px; }
+  .stock-control { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: #fff8fa; }
+  .stock-control button { width: 36px; height: 36px; border: 0; background: transparent; color: var(--pink-dark); font-size: 19px; font-weight: 900; }
+  .stock-control strong { min-width: 30px; text-align: center; }
+  .visibility { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; font-weight: 700; }
+  .switch { position: relative; width: 46px; height: 26px; flex: 0 0 auto; }
+  .switch input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .switch i { position: absolute; inset: 0; border-radius: 999px; background: #e7d6dc; transition: .2s; pointer-events: none; }
+  .switch i:after { content: ""; position: absolute; width: 20px; height: 20px; left: 3px; top: 3px; border-radius: 50%; background: #fff; box-shadow: 0 2px 7px rgba(0,0,0,.18); transition: .2s; }
+  .switch input:checked + i { background: var(--pink); }
+  .switch input:checked + i:after { transform: translateX(20px); }
+  .switch input:focus-visible + i { outline: 3px solid rgba(232,111,151,.35); outline-offset: 2px; }
+  .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: auto; padding-top: 5px; }
+  .edit-btn, .delete-btn { border-radius: 999px; padding: 10px 12px; font-weight: 800; }
+  .edit-btn { border: 1px solid #f0b7ca; background: #fff; color: var(--pink-dark); }
+  .delete-btn { border: 1px solid #ffdce7; background: #fff0f5; color: var(--pink-dark); }
+  .grid.list { grid-template-columns: 1fr; }
+  .grid.list .product-card { display: grid; grid-template-columns: 230px minmax(0,1fr); }
+  .grid.list .thumb { aspect-ratio: auto; min-height: 215px; }
+  .bottom-nav { display: none; }
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 18px;
+    background: rgba(76,35,50,.48); backdrop-filter: blur(4px);
+  }
+  .modal { width: min(720px,100%); max-height: calc(100vh - 36px); overflow-y: auto; background: #fff; border-radius: 24px; padding: 24px; box-shadow: 0 24px 70px rgba(0,0,0,.24); }
+  .modal-head { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 18px; }
+  .modal-head div { flex: 1; }
+  .modal-head h2 { margin: 0; font-size: 25px; }
+  .modal-head p { margin: 4px 0 0; color: var(--muted); }
+  .close { width: 38px; height: 38px; border: 1px solid var(--line); border-radius: 50%; background: #fff; color: var(--pink-dark); font-size: 20px; }
+  .photo-picker { display: grid; grid-template-columns: 190px 1fr; gap: 17px; align-items: center; background: #fff7fa; border: 1px dashed #efb8cb; border-radius: 19px; padding: 14px; margin-bottom: 18px; }
+  .photo-preview { aspect-ratio: 4/3; border-radius: 15px; overflow: hidden; display: grid; place-items: center; background: linear-gradient(140deg,#fff4f7,#fbe3ec); }
+  .photo-preview img { width: 100%; height: 100%; object-fit: cover; }
+  .photo-preview svg { width: 105px; height: 105px; }
+  .photo-picker strong { display: block; margin-bottom: 5px; }
+  .photo-picker p { margin: 0 0 13px; color: var(--muted); font-size: 13px; line-height: 1.45; }
+  .photo-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .secondary { border: 1px solid #f0b7ca; background: #fff; color: var(--pink-dark); border-radius: 999px; padding: 10px 15px; font-weight: 800; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .field { display: grid; gap: 6px; color: var(--muted); font-size: 13px; font-weight: 700; }
+  .field.full { grid-column: 1/-1; }
+  .field input, .field select, .field textarea {
+    width: 100%; border: 1px solid var(--line); border-radius: 13px; padding: 11px 12px;
+    background: #fff; color: var(--ink); font-weight: 500;
+  }
+  .field textarea { resize: vertical; min-height: 82px; }
+  .check-field { display: flex; align-items: center; gap: 9px; font-weight: 700; }
+  .check-field input { width: 19px; height: 19px; accent-color: var(--pink-dark); }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 20px; flex-wrap: wrap; }
+  .toast {
+    position: fixed; z-index: 80; left: 50%; bottom: 24px; transform: translate(-50%,20px);
+    max-width: min(520px,calc(100vw - 28px)); padding: 13px 17px; border-radius: 999px;
+    background: #59313f; color: #fff; box-shadow: 0 16px 38px rgba(0,0,0,.22);
+    opacity: 0; pointer-events: none; transition: .22s; text-align: center; font-weight: 700;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%,0); }
+  .busy { opacity: .62; pointer-events: none; }
+  @media (max-width: 1050px) { .summary { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+  @media (max-width: 820px) {
+    .app { display: block; }
+    .sidebar { display: none; }
+    main { padding: 16px 14px 96px; }
+    .mobile-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 17px; }
+    .mobile-brand img { width: 54px; height: 42px; object-fit: contain; }
+    .mobile-brand strong { font-family: "Playfair Display", serif; font-size: 23px; }
+    .mobile-brand span { color: var(--pink-dark); font-size: 10px; font-weight: 800; letter-spacing: 3px; }
+    .header-actions { width: 100%; }
+    .search { flex: 1; } .search input { width: 100%; }
+    .summary { gap: 10px; margin-top: 20px; }
+    .summary-card { padding: 13px; } .summary-icon { width: 39px; height: 39px; }
+    .summary-card strong { font-size: 21px; }
+    .grid { grid-template-columns: 1fr; }
+    .grid.list .product-card { grid-template-columns: 132px minmax(0,1fr); }
+    .grid.list .thumb { min-height: 100%; }
+    .grid.list .card-body { padding: 12px; }
+    .grid.list .quick-row { align-items: flex-start; flex-direction: column; }
+    .photo-picker { grid-template-columns: 1fr; }
+    .photo-preview { max-height: 230px; }
+    .form-grid { grid-template-columns: 1fr; }
+    .modal { padding: 19px; }
+    .bottom-nav {
+      position: fixed; z-index: 40; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom));
+      display: grid; grid-template-columns: repeat(4,1fr); gap: 4px; padding: 7px;
+      background: rgba(255,255,255,.96); border: 1px solid var(--line); border-radius: 22px;
+      box-shadow: 0 16px 40px rgba(89,49,63,.18); backdrop-filter: blur(8px);
+    }
+    .bottom-nav button, .bottom-nav a {
+      border: 0; background: transparent; color: var(--muted); border-radius: 15px; padding: 8px 3px;
+      text-decoration: none; text-align: center; font-size: 11px; font-weight: 800;
+    }
+    .bottom-nav .active { background: var(--pink-soft); color: var(--pink-dark); }
+    .toast { bottom: 92px; }
+  }
+  @media (max-width: 430px) {
+    .summary { grid-template-columns: 1fr 1fr; }
+    .summary-card { align-items: flex-start; flex-direction: column; gap: 7px; }
+    .header .primary { width: 100%; }
+    .toolbar { align-items: stretch; }
+    .sort { flex: 1; }
+  }
 </style>
 </head>
 <body>
-<main>
-  <h1>Painel de produtos ♡</h1>
-  <p><a href="/">← Voltar para a loja</a></p>
-  <p class="status" id="status">Carregando…</p>
-  <section id="panel" hidden>
-    <div class="card">
-      <h2>Novo produto</h2>
-      <form id="newProduct"></form>
+<div class="app">
+  <aside class="sidebar" aria-label="Menu do painel">
+    <a class="brand" href="/" aria-label="Bunnini Store, voltar para a loja">
+      <img src="/assets/logo.png?v=2" alt="" />
+      <strong>Bunnini</strong><span>STORE</span>
+    </a>
+    <nav class="nav">
+      <button type="button" data-nav="overview">⌂ Visão geral</button>
+      <button type="button" class="active" data-nav="products">🛍 Produtos</button>
+      <button type="button" disabled title="Em breve">▤ Pedidos <span class="soon">em breve</span></button>
+      <button type="button" data-nav="stock">▦ Estoque</button>
+      <button type="button" disabled title="Em breve">◇ Cupons <span class="soon">em breve</span></button>
+      <button type="button" disabled title="Em breve">♡ Clientes <span class="soon">em breve</span></button>
+      <button type="button" disabled title="Em breve">▥ Relatórios <span class="soon">em breve</span></button>
+      <a href="/">↗ Ver loja</a>
+    </nav>
+    <div class="tip">
+      <strong>Dica do dia ♡</strong>
+      <p>Revise o estoque e as fotos para manter a lojinha sempre fofa e atualizada.</p>
     </div>
-    <h2>Produtos cadastrados</h2>
-    <div id="products"></div>
+    <div class="user-box">
+      <span class="avatar" aria-hidden="true">🐰</span>
+      <div><strong id="username">Administradora</strong><span>Painel da Bunnini</span></div>
+      <button class="icon-btn" id="logout" type="button">Sair</button>
+    </div>
+  </aside>
+
+  <main>
+    <div class="mobile-brand">
+      <img src="/assets/logo.png?v=2" alt="" />
+      <div><strong>Bunnini</strong><br /><span>STORE</span></div>
+    </div>
+
+    <header class="header" id="overview">
+      <div class="header-copy">
+        <h1>Painel de produtos</h1>
+        <p>Gerencie seus acessórios com carinho.</p>
+      </div>
+      <div class="header-actions">
+        <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Buscar produto..." aria-label="Buscar produto" /></label>
+        <button class="primary" id="newProduct" type="button">+ Novo produto</button>
+      </div>
+    </header>
+
+    <section class="auth-card" id="authCard"><p id="authMessage">Carregando o painel…</p></section>
+
+    <section id="panel" hidden>
+      <div class="summary" aria-label="Resumo dos produtos">
+        <article class="summary-card"><span class="summary-icon">🛍</span><div><span>Total de produtos</span><strong id="totalProducts">0</strong><small>cadastrados</small></div></article>
+        <article class="summary-card"><span class="summary-icon">▦</span><div><span>Em estoque</span><strong id="totalStock">0</strong><small>unidades</small></div></article>
+        <article class="summary-card"><span class="summary-icon">♡</span><div><span>Visíveis na loja</span><strong id="visibleProducts">0</strong><small>produtos ativos</small></div></article>
+        <article class="summary-card"><span class="summary-icon">!</span><div><span>Estoque baixo</span><strong id="lowStock">0</strong><small>precisam de atenção</small></div></article>
+      </div>
+
+      <div class="toolbar">
+        <div class="categories" id="categories" aria-label="Filtrar por categoria"></div>
+        <select class="sort" id="sort" aria-label="Ordenar produtos">
+          <option value="recent">Ordenar: Mais recentes</option>
+          <option value="name">Ordenar: Nome</option>
+          <option value="price-asc">Ordenar: Menor preço</option>
+          <option value="price-desc">Ordenar: Maior preço</option>
+          <option value="stock-asc">Ordenar: Menor estoque</option>
+        </select>
+        <div class="view-toggle" aria-label="Modo de exibição">
+          <button type="button" class="active" data-view="grid" aria-label="Ver em grade">▦</button>
+          <button type="button" data-view="list" aria-label="Ver em lista">☰</button>
+        </div>
+      </div>
+
+      <div class="grid" id="productGrid"></div>
+      <div class="empty" id="empty" hidden>Nenhum produto encontrado por aqui. ♡</div>
+    </section>
+  </main>
+</div>
+
+<nav class="bottom-nav" aria-label="Navegação do painel">
+  <button type="button" data-nav="overview">⌂<br />Início</button>
+  <button type="button" class="active" data-nav="products">🛍<br />Produtos</button>
+  <button type="button" id="mobileNew">＋<br />Novo</button>
+  <a href="/">↗<br />Loja</a>
+</nav>
+
+<div class="modal-backdrop" id="modalBackdrop" hidden>
+  <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <div><h2 id="modalTitle">Novo produto</h2><p>Preencha as informações e escolha uma foto bem bonita.</p></div>
+      <button class="close" id="closeModal" type="button" aria-label="Fechar">×</button>
+    </div>
+    <form id="productForm">
+      <div class="photo-picker">
+        <div class="photo-preview" id="photoPreview"></div>
+        <div>
+          <strong>Foto do produto</strong>
+          <p>Escolha uma foto do celular ou computador. Ela será ajustada automaticamente para a loja carregar rapidinho.</p>
+          <div class="photo-actions">
+            <button class="primary" id="chooseFormPhoto" type="button">📷 Escolher foto do produto</button>
+            <button class="secondary" id="removeFormPhoto" type="button" hidden>Remover foto</button>
+          </div>
+        </div>
+      </div>
+      <div class="form-grid">
+        <label class="field full">Nome<input name="name" required maxlength="80" placeholder="Ex.: Laço Doce Rosa" /></label>
+        <label class="field">Preço (R$)<input name="price" required inputmode="decimal" placeholder="24,90" /></label>
+        <label class="field">Estoque<input name="stock" required type="number" min="0" step="1" value="0" /></label>
+        <label class="field">Categoria<input name="category" maxlength="40" list="categoryOptions" placeholder="Ex.: Laços" /></label>
+        <label class="field">Etiqueta<input name="tag" maxlength="40" placeholder="Ex.: novo" /></label>
+        <label class="field">Desenho quando não houver foto
+          <select name="art">
+            <option value="bow">Laço</option><option value="scrunchie">Scrunchie</option>
+            <option value="necklace">Colar</option><option value="star">Estrela</option>
+            <option value="pearl">Pérola</option><option value="bunny">Coelhinho</option>
+          </select>
+        </label>
+        <label class="check-field"><input name="active" type="checkbox" checked /> Visível na loja</label>
+        <label class="field full">Descrição<textarea name="description" maxlength="500" placeholder="Conte o charme desse produto..."></textarea></label>
+      </div>
+      <datalist id="categoryOptions"></datalist>
+      <div class="modal-actions">
+        <button class="secondary" id="cancelModal" type="button">Cancelar</button>
+        <button class="primary" id="saveProduct" type="submit">Salvar produto</button>
+      </div>
+    </form>
   </section>
-</main>
+</div>
+
+<input id="photoInput" type="file" accept="image/*" hidden />
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <script>
 (() => {
-  const status = document.querySelector("#status");
-  const panel = document.querySelector("#panel");
-  const list = document.querySelector("#products");
-  const arts = [["bow","Laço"],["scrunchie","Scrunchie"],["necklace","Colar"],["star","Estrela"],["pearl","Pérola"],["bunny","Coelhinho"]];
-  const categories = ["Chaveiros","Brincos","PhotoCards","Blocos de nota"];
-  let csrf = "";
+  const $ = (selector) => document.querySelector(selector);
+  const panel = $("#panel"), authCard = $("#authCard"), authMessage = $("#authMessage");
+  const grid = $("#productGrid"), empty = $("#empty"), toast = $("#toast");
+  const modalBackdrop = $("#modalBackdrop"), form = $("#productForm"), photoInput = $("#photoInput");
+  const drawings = {
+    bow: '<svg viewBox="0 0 160 160" aria-hidden="true"><path d="M75 76C54 39 26 34 21 48c-6 19 17 39 54 41M85 76c21-37 49-42 54-28 6 19-17 39-54 41" fill="#f2a9c0" stroke="#ce7190" stroke-width="3"/><path d="M73 86c-24 22-29 44-20 48 12 5 24-16 28-38m6-10c24 22 29 44 20 48-12 5-24-16-28-38" fill="#e993ad" stroke="#ce7190" stroke-width="2.5"/><ellipse cx="80" cy="81" rx="12" ry="10" fill="#c6a15a"/></svg>',
+    scrunchie: '<svg viewBox="0 0 160 160" aria-hidden="true"><path d="M81 24c16-4 23 9 29 14 13-1 24 7 22 20 9 12 5 23-4 32 3 14-6 24-20 24-9 11-22 13-32 4-13 6-25 0-28-12-13-5-17-17-10-28-4-13 2-24 15-27 4-14 14-21 28-17z" fill="none" stroke="#e58cab" stroke-width="19" stroke-linecap="round"/><circle cx="80" cy="81" r="22" fill="#fff8fa" stroke="#edb3c6" stroke-width="3"/></svg>',
+    necklace: '<svg viewBox="0 0 160 160" aria-hidden="true"><path d="M35 31c2 51 24 75 45 75s43-24 45-75" fill="none" stroke="#c6a15a" stroke-width="5" stroke-linecap="round"/><path d="M80 91c-6-10-22-7-22 5 0 9 11 17 22 26 11-9 22-17 22-26 0-12-16-15-22-5z" fill="#e988a8" stroke="#c96687" stroke-width="3"/></svg>',
+    star: '<svg viewBox="0 0 160 160" aria-hidden="true"><path d="M28 91c22-25 47-44 89-52 6-1 9 3 7 9-8 23-27 57-51 81" fill="none" stroke="#c6a15a" stroke-width="9" stroke-linecap="round"/><path d="M75 36l7 15 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="#f2d98d" stroke="#c6a15a" stroke-width="2"/></svg>',
+    pearl: '<svg viewBox="0 0 160 160" aria-hidden="true"><path d="M55 39c0-9 6-15 14-15 9 0 15 7 15 16v31M76 74c-13 0-23 10-23 23v23M95 48c0-9 6-15 14-15 9 0 15 7 15 16v31M116 83c-13 0-23 10-23 23v13" fill="none" stroke="#c6a15a" stroke-width="5"/><circle cx="53" cy="128" r="13" fill="#fffdf8" stroke="#d8c593" stroke-width="3"/><circle cx="93" cy="132" r="13" fill="#fffdf8" stroke="#d8c593" stroke-width="3"/></svg>',
+    bunny: '<svg viewBox="0 0 160 160" aria-hidden="true"><path d="M55 58C37 28 44 14 53 14c14 0 19 23 23 40m27 4c19-30 12-44 3-44-14 0-19 23-23 40" fill="#fff" stroke="#eab3c5" stroke-width="3"/><ellipse cx="80" cy="92" rx="42" ry="38" fill="#fff" stroke="#eab3c5" stroke-width="3"/><circle cx="65" cy="88" r="3" fill="#70535d"/><circle cx="95" cy="88" r="3" fill="#70535d"/><path d="M77 96q3 4 6 0" fill="none" stroke="#cf829b" stroke-width="2"/><circle cx="56" cy="98" r="6" fill="#f4c1d1"/><circle cx="104" cy="98" r="6" fill="#f4c1d1"/></svg>'
+  };
+  const cameraIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+  let products = [], csrf = "", category = "Todos", editing = null;
+  let pendingImage, photoTarget = null, toastTimer;
 
   function escapeHtml(value) {
-    return String(value).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    return String(value ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   }
-
-  async function api(path, method, payload) {
-    const options = { method: method || "GET", credentials: "same-origin", cache: "no-store" };
+  function showToast(message) {
+    toast.textContent = message; toast.classList.add("show");
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove("show"), 3400);
+  }
+  async function api(path, method = "GET", payload) {
+    const options = { method, credentials: "same-origin", cache: "no-store" };
     if (payload !== undefined) {
       options.headers = { "Content-Type": "application/json", "X-CSRF-Token": csrf };
       options.body = JSON.stringify(payload);
@@ -56,95 +383,307 @@
     if (!response.ok) throw new Error(data.error || "Algo deu errado. Tente novamente.");
     return data;
   }
-
-  function fieldsHtml(p) {
-    const artOptions = arts.map(([value,label]) =>
-      `<option value="${value}"${p.art === value ? " selected" : ""}>${label}</option>`).join("");
-    return `
-      <label>Nome<input name="name" required maxlength="80" value="${escapeHtml(p.name || "")}"></label>
-      <div class="row">
-        <label>Preço (R$)<input name="price" required inputmode="decimal" value="${p.price_cents != null ? (p.price_cents/100).toFixed(2).replace(".",",") : ""}"></label>
-        <label>Estoque<input name="stock" required type="number" min="0" value="${p.stock != null ? p.stock : 0}"></label>
-      </div>
-      <div class="row">
-        <label>Etiqueta<input name="tag" maxlength="40" value="${escapeHtml(p.tag || "")}"></label>
-        <label>Categoria<input name="category" maxlength="40" list="categories" value="${escapeHtml(p.category || "")}"></label>
-      </div>
-      <datalist id="categories">${categories.map((c) => `<option value="${c}">`).join("")}</datalist>
-      <label>Desenho<select name="art">${artOptions}</select></label>
-      <label>Descrição<textarea name="description" maxlength="500" rows="3">${escapeHtml(p.desc || "")}</textarea></label>
-      <label><input type="checkbox" name="active" style="width:auto" ${p.active === false ? "" : "checked"}> Visível na loja</label>`;
-  }
-
-  function readForm(form) {
-    const data = new FormData(form);
-    const price = Number(String(data.get("price")).replace(/\./g, "").replace(",", "."));
-    if (!Number.isFinite(price) || price < 0) throw new Error("Preço inválido.");
+  function payloadFrom(product, overrides = {}) {
     return {
-      name: String(data.get("name") || "").trim(),
-      price_cents: Math.round(price * 100),
-      stock: Number(data.get("stock")),
-      tag: String(data.get("tag") || "").trim(),
-      category: String(data.get("category") || "").trim(),
-      art: String(data.get("art")),
-      description: String(data.get("description") || "").trim(),
-      active: data.get("active") === "on",
+      name: product.name, price_cents: product.price_cents, stock: product.stock,
+      tag: product.tag || "", category: product.category || "", art: product.art || "bow",
+      description: product.desc || "", active: product.active !== false, ...overrides
     };
   }
-
-  function productCard(p) {
-    const card = document.createElement("div");
-    card.className = "card";
-    const form = document.createElement("form");
-    form.innerHTML = fieldsHtml(p) + `<button type="submit">Salvar</button><button type="button" class="danger">Remover</button>`;
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      try {
-        await api("/api/admin/products/" + p.db_id, "PUT", readForm(form));
-        status.textContent = "Produto salvo: " + p.name;
-        load();
-      } catch (error) { status.textContent = error.message; }
-    });
-    form.querySelector(".danger").addEventListener("click", async () => {
-      if (!confirm("Remover " + p.name + " da loja?")) return;
-      try {
-        await api("/api/admin/products/" + p.db_id, "DELETE", {});
-        status.textContent = "Produto removido: " + p.name;
-        load();
-      } catch (error) { status.textContent = error.message; }
-    });
-    card.appendChild(form);
-    return card;
+  function replaceProduct(product) {
+    const index = products.findIndex((item) => item.db_id === product.db_id);
+    if (index >= 0) products[index] = product; else products.unshift(product);
   }
-
+  function categoryList() {
+    return ["Todos", ...new Set(products.map((p) => p.category || "Sem categoria"))];
+  }
+  function renderCategories() {
+    if (!categoryList().includes(category)) category = "Todos";
+    $("#categories").innerHTML = categoryList().map((item) =>
+      `<button type="button" class="chip${item === category ? " active" : ""}" data-category="${escapeHtml(item)}">${escapeHtml(item)}</button>`
+    ).join("");
+    $("#categoryOptions").innerHTML = categoryList().slice(1)
+      .filter((item) => item !== "Sem categoria")
+      .map((item) => `<option value="${escapeHtml(item)}"></option>`).join("");
+  }
+  function renderSummary() {
+    $("#totalProducts").textContent = products.length;
+    $("#totalStock").textContent = products.reduce((sum, p) => sum + Number(p.stock || 0), 0);
+    $("#visibleProducts").textContent = products.filter((p) => p.active).length;
+    $("#lowStock").textContent = products.filter((p) => p.stock < 5).length;
+  }
+  function visibleProducts() {
+    const query = $("#search").value.trim().toLocaleLowerCase("pt-BR");
+    const sort = $("#sort").value;
+    const list = products.filter((p) => {
+      const inCategory = category === "Todos" || (p.category || "Sem categoria") === category;
+      const text = [p.name, p.category, p.tag, p.desc].join(" ").toLocaleLowerCase("pt-BR");
+      return inCategory && text.includes(query);
+    });
+    const by = {
+      recent: (a,b) => b.db_id - a.db_id,
+      name: (a,b) => a.name.localeCompare(b.name, "pt-BR"),
+      "price-asc": (a,b) => a.price_cents - b.price_cents,
+      "price-desc": (a,b) => b.price_cents - a.price_cents,
+      "stock-asc": (a,b) => a.stock - b.stock
+    };
+    return list.sort(by[sort] || by.recent);
+  }
+  function cardHtml(p) {
+    const low = p.stock < 5;
+    const badge = !p.active
+      ? '<span class="badge hidden-product">Oculto</span>'
+      : low ? '<span class="badge low">● Estoque baixo</span>' : '<span class="badge">● Ativo</span>';
+    const media = p.image_url
+      ? `<img src="${escapeHtml(p.image_url)}" alt="Foto de ${escapeHtml(p.name)}" loading="lazy" />`
+      : drawings[p.art] || drawings.bow;
+    const percent = Math.max(4, Math.min(100, (p.stock / 20) * 100));
+    return `<article class="product-card" data-id="${p.db_id}">
+      <div class="thumb">${badge}${media}
+        ${p.image_url ? `<button class="remove-photo" type="button" data-action="remove-photo" aria-label="Remover foto de ${escapeHtml(p.name)}">×</button>` : ""}
+        <button class="photo-btn" type="button" data-action="photo">${cameraIcon}${p.image_url ? "Trocar foto" : "Adicionar foto"}</button>
+      </div>
+      <div class="card-body">
+        <span class="category">${escapeHtml(p.category || "Sem categoria")}</span>
+        <h2>${escapeHtml(p.name)}</h2>
+        <span class="price">${escapeHtml(p.price)}</span>
+        <div class="stock-line"><span>▦ ${p.stock} em estoque</span>${low ? "<span>Atenção</span>" : ""}</div>
+        <div class="stock-bar${low ? " low" : ""}"><i style="width:${percent}%"></i></div>
+        <div class="quick-row">
+          <div class="stock-control" aria-label="Ajustar estoque de ${escapeHtml(p.name)}">
+            <button type="button" data-action="stock-down" aria-label="Diminuir estoque">−</button>
+            <strong>${p.stock}</strong>
+            <button type="button" data-action="stock-up" aria-label="Aumentar estoque">+</button>
+          </div>
+          <label class="visibility">Visível na loja
+            <span class="switch"><input type="checkbox" data-action="visibility" ${p.active ? "checked" : ""} /><i></i></span>
+          </label>
+        </div>
+        <div class="card-actions">
+          <button class="edit-btn" type="button" data-action="edit">✎ Editar</button>
+          <button class="delete-btn" type="button" data-action="delete">🗑 Remover</button>
+        </div>
+      </div>
+    </article>`;
+  }
+  function render() {
+    renderSummary(); renderCategories();
+    const list = visibleProducts();
+    grid.innerHTML = list.map(cardHtml).join("");
+    empty.hidden = list.length > 0;
+  }
+  async function updateProduct(product, overrides, message) {
+    const card = grid.querySelector(`[data-id="${product.db_id}"]`);
+    card?.classList.add("busy");
+    try {
+      const data = await api(`/api/admin/products/${product.db_id}`, "PUT", payloadFrom(product, overrides));
+      replaceProduct(data.product); render(); showToast(message);
+      return data.product;
+    } catch (error) {
+      render(); showToast(error.message); throw error;
+    }
+  }
   async function load() {
     const data = await api("/api/admin/products");
-    list.innerHTML = "";
-    data.products.forEach((p) => list.appendChild(productCard(p)));
-    status.textContent = data.products.length + " produto(s) cadastrado(s).";
+    products = data.products; render();
+  }
+  function setPreview(image, art = "bow") {
+    $("#photoPreview").innerHTML = image
+      ? `<img src="${escapeHtml(image)}" alt="Prévia da foto do produto" />`
+      : drawings[art] || drawings.bow;
+    $("#removeFormPhoto").hidden = !image;
+  }
+  function openModal(product = null) {
+    editing = product; pendingImage = undefined; form.reset();
+    $("#modalTitle").textContent = product ? "Editar produto" : "Novo produto";
+    form.elements.name.value = product?.name || "";
+    form.elements.price.value = product ? (product.price_cents / 100).toFixed(2).replace(".", ",") : "";
+    form.elements.stock.value = product?.stock ?? 0;
+    form.elements.category.value = product?.category || "";
+    form.elements.tag.value = product?.tag || "";
+    form.elements.art.value = product?.art || "bow";
+    form.elements.description.value = product?.desc || "";
+    form.elements.active.checked = product ? product.active : true;
+    setPreview(product?.image_url || "", product?.art || "bow");
+    modalBackdrop.hidden = false;
+    form.elements.name.focus();
+  }
+  function closeModal() { modalBackdrop.hidden = true; editing = null; pendingImage = undefined; }
+  function blobToDataUrl(blob) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(new Error("Não consegui ler essa foto."));
+      reader.readAsDataURL(blob);
+    });
+  }
+  async function processImage(file) {
+    if (!file || !file.type.startsWith("image/")) throw new Error("Escolha um arquivo de foto válido.");
+    let source, width, height, objectUrl;
+    try {
+      if ("createImageBitmap" in window) {
+        source = await createImageBitmap(file); width = source.width; height = source.height;
+      } else throw new Error("fallback");
+    } catch (_) {
+      objectUrl = URL.createObjectURL(file);
+      source = await new Promise((resolve, reject) => {
+        const image = new Image();
+        image.onload = () => resolve(image);
+        image.onerror = () => reject(new Error("Não consegui abrir essa foto. Tente uma imagem JPG ou PNG."));
+        image.src = objectUrl;
+      });
+      width = source.naturalWidth; height = source.naturalHeight;
+    }
+    try {
+      for (const maxSize of [1000, 850, 700]) {
+        const scale = Math.min(1, maxSize / Math.max(width, height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(width * scale));
+        canvas.height = Math.max(1, Math.round(height * scale));
+        const context = canvas.getContext("2d");
+        context.fillStyle = "#ffffff"; context.fillRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(source, 0, 0, canvas.width, canvas.height);
+        for (const quality of [.86, .78, .7, .62]) {
+          const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
+          if (blob && blob.size <= 850000) return blobToDataUrl(blob);
+        }
+      }
+      throw new Error("A foto ficou grande demais. Tente uma imagem menor.");
+    } finally {
+      source.close?.();
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    }
+  }
+  function choosePhoto(target) {
+    photoTarget = target; photoInput.value = ""; photoInput.click();
   }
 
-  const newForm = document.querySelector("#newProduct");
-  newForm.innerHTML = fieldsHtml({}) + `<button type="submit">Adicionar produto</button>`;
-  newForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
+  $("#newProduct").addEventListener("click", () => openModal());
+  $("#mobileNew").addEventListener("click", () => openModal());
+  $("#closeModal").addEventListener("click", closeModal);
+  $("#cancelModal").addEventListener("click", closeModal);
+  modalBackdrop.addEventListener("click", (event) => { if (event.target === modalBackdrop) closeModal(); });
+  document.addEventListener("keydown", (event) => { if (event.key === "Escape" && !modalBackdrop.hidden) closeModal(); });
+  $("#search").addEventListener("input", render);
+  $("#sort").addEventListener("change", render);
+  $("#categories").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-category]");
+    if (!button) return; category = button.dataset.category; render();
+  });
+  document.querySelector(".view-toggle").addEventListener("click", (event) => {
+    const button = event.target.closest("[data-view]"); if (!button) return;
+    document.querySelectorAll("[data-view]").forEach((item) => item.classList.toggle("active", item === button));
+    grid.classList.toggle("list", button.dataset.view === "list");
+  });
+  document.querySelectorAll("[data-nav]").forEach((button) => button.addEventListener("click", () => {
+    if (button.dataset.nav === "stock") {
+      category = "Todos"; $("#sort").value = "stock-asc"; render();
+      grid.scrollIntoView({ behavior: "smooth" }); showToast("Mostrando primeiro os produtos com menor estoque.");
+    } else if (button.dataset.nav === "products") {
+      grid.scrollIntoView({ behavior: "smooth" });
+    } else window.scrollTo({ top: 0, behavior: "smooth" });
+  }));
+  $("#chooseFormPhoto").addEventListener("click", () => choosePhoto("form"));
+  $("#removeFormPhoto").addEventListener("click", () => {
+    pendingImage = ""; setPreview("", form.elements.art.value);
+  });
+  form.elements.art.addEventListener("change", () => {
+    if (pendingImage === "" || (!editing?.image_url && pendingImage === undefined)) setPreview("", form.elements.art.value);
+  });
+  photoInput.addEventListener("change", async () => {
+    const file = photoInput.files[0]; if (!file) return;
     try {
-      const created = await api("/api/admin/products", "POST", readForm(newForm));
-      status.textContent = "Produto adicionado: " + created.product.name;
-      newForm.reset();
-      load();
-    } catch (error) { status.textContent = error.message; }
+      showToast("Preparando a foto…");
+      const image = await processImage(file);
+      if (photoTarget === "form") {
+        pendingImage = image; setPreview(image, form.elements.art.value); showToast("Foto escolhida. Salve o produto para publicar.");
+      } else if (photoTarget) {
+        await updateProduct(photoTarget, { image_data: image }, "Foto do produto atualizada. ♡");
+      }
+    } catch (error) { showToast(error.message); }
+    photoTarget = null;
+  });
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const price = Number(String(form.elements.price.value).replace(/\./g, "").replace(",", "."));
+    if (!Number.isFinite(price) || price < 0) { showToast("Informe um preço válido."); return; }
+    const payload = {
+      name: form.elements.name.value.trim(), price_cents: Math.round(price * 100),
+      stock: Number(form.elements.stock.value), category: form.elements.category.value.trim(),
+      tag: form.elements.tag.value.trim(), art: form.elements.art.value,
+      description: form.elements.description.value.trim(), active: form.elements.active.checked
+    };
+    if (pendingImage !== undefined) payload.image_data = pendingImage;
+    const save = $("#saveProduct"); save.disabled = true; save.textContent = "Salvando…";
+    try {
+      const data = editing
+        ? await api(`/api/admin/products/${editing.db_id}`, "PUT", payload)
+        : await api("/api/admin/products", "POST", payload);
+      const wasEditing = Boolean(editing);
+      replaceProduct(data.product); render(); closeModal();
+      showToast(wasEditing ? "Produto salvo. ♡" : "Produto adicionado. ♡");
+    } catch (error) { showToast(error.message); }
+    finally { save.disabled = false; save.textContent = "Salvar produto"; }
+  });
+  grid.addEventListener("click", async (event) => {
+    const button = event.target.closest("[data-action]"); if (!button) return;
+    const card = button.closest("[data-id]");
+    const product = products.find((item) => item.db_id === Number(card.dataset.id));
+    if (!product) return;
+    const action = button.dataset.action;
+    try {
+      if (action === "photo") choosePhoto(product);
+      else if (action === "remove-photo") {
+        if (confirm(`Remover a foto de ${product.name}?`)) {
+          await updateProduct(product, { image_data: "" }, "Foto removida.");
+        }
+      } else if (action === "stock-up") {
+        await updateProduct(product, { stock: product.stock + 1 }, "Estoque atualizado.");
+      } else if (action === "stock-down") {
+        if (product.stock > 0) await updateProduct(product, { stock: product.stock - 1 }, "Estoque atualizado.");
+      } else if (action === "edit") openModal(product);
+      else if (action === "delete") {
+        if (!confirm(`Remover ${product.name} da loja?`)) return;
+        card.classList.add("busy");
+        await api(`/api/admin/products/${product.db_id}`, "DELETE", {});
+        products = products.filter((item) => item.db_id !== product.db_id);
+        render(); showToast("Produto removido.");
+      }
+    } catch (_) { /* a mensagem já foi mostrada */ }
+  });
+  grid.addEventListener("change", async (event) => {
+    const input = event.target.closest('[data-action="visibility"]'); if (!input) return;
+    const card = input.closest("[data-id]");
+    const product = products.find((item) => item.db_id === Number(card.dataset.id));
+    if (!product) return;
+    try {
+      await updateProduct(product, { active: input.checked },
+        input.checked ? "Produto visível na loja." : "Produto ocultado da loja.");
+    } catch (_) { /* a mensagem já foi mostrada */ }
+  });
+  $("#logout").addEventListener("click", async () => {
+    try { await api("/api/account/logout", "POST", {}); } catch (_) {}
+    location.href = "/";
   });
 
   (async () => {
     try {
       const session = await api("/api/account/session");
       csrf = session.csrf;
-      if (!session.user) { status.innerHTML = 'Entre na sua conta na <a href="/">loja</a> e volte aqui.'; return; }
-      if (!session.user.is_admin) { status.textContent = "Esta conta não é administradora."; return; }
-      panel.hidden = false;
+      if (!session.user) {
+        authMessage.innerHTML = 'Entre na conta administradora na <a href="/">loja</a> e volte para esta página.';
+        return;
+      }
+      $("#username").textContent = session.user.username;
+      if (!session.user.is_admin) {
+        authMessage.textContent = "Esta conta não é administradora.";
+        return;
+      }
+      authCard.hidden = true; panel.hidden = false;
       await load();
-    } catch (error) { status.textContent = error.message; }
+    } catch (error) {
+      panel.hidden = true; authCard.hidden = false; authMessage.textContent = error.message;
+    }
   })();
 })();
 </script>

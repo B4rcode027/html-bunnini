@@ -1,3 +1,6 @@
+import base64
+import binascii
+import hashlib
 import hmac
 import ipaddress
 import os
@@ -11,7 +14,7 @@ import click
 import psycopg
 from dotenv import load_dotenv
 from email_validator import EmailNotValidError, validate_email
-from flask import Flask, jsonify, render_template, request, send_from_directory, session
+from flask import Flask, Response, jsonify, render_template, request, send_from_directory, session
 from psycopg.rows import dict_row
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -26,7 +29,7 @@ DUMMY_HASH = generate_password_hash(secrets.token_hex(32))
 app = Flask(__name__, static_folder="public", static_url_path="")
 app.config.update(
     SECRET_KEY=SECRET_KEY if len(SECRET_KEY) >= 32 else None,
-    MAX_CONTENT_LENGTH=8192,
+    MAX_CONTENT_LENGTH=1_200_000,
     SESSION_COOKIE_NAME="bunnini_session",
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SECURE=ON_VERCEL,
@@ -124,7 +127,7 @@ def protect_account_api():
 @app.after_request
 def response_headers(response):
     response.headers["X-Content-Type-Options"] = "nosniff"
-    if request.path.startswith(("/api/account/", "/api/admin/", "/api/products")):
+    if request.path.startswith(("/api/account/", "/api/admin/")) or request.path == "/api/products":
         response.headers["Cache-Control"] = "no-store"
     return response
 
@@ -133,6 +136,11 @@ def response_headers(response):
 def database_error(error):
     app.logger.error("Erro PostgreSQL: %s (SQLSTATE %s)", type(error).__name__, error.sqlstate)
     return api_error("Banco de dados temporariamente indisponível. Tente mais tarde.", 503)
+
+
+@app.errorhandler(413)
+def request_too_large(error):
+    return api_error("A foto ficou grande demais. Tente uma imagem menor.", 413)
 
 
 def client_key():
@@ -262,7 +270,47 @@ def logout():
 
 
 PRODUCT_ARTS = {"bow", "scrunchie", "necklace", "star", "pearl", "bunny"}
-PRODUCT_FIELDS = "id, slug, name, price_cents, stock, tag, description, art, category, active, sort_order"
+PRODUCT_FIELDS = "id, slug, name, price_cents, stock, tag, description, art, category, active, sort_order, image_data"
+MAX_PRODUCT_IMAGE_BYTES = 900_000
+PRODUCT_IMAGE_DATA_URL = re.compile(r"data:image/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)")
+_product_image_column_ready = False
+
+
+def ensure_product_image_column(connection):
+    """Migração idempotente para bancos criados antes do upload de foto."""
+    global _product_image_column_ready
+    if _product_image_column_ready:
+        return
+    connection.execute(
+        "ALTER TABLE bunnini_products ADD COLUMN IF NOT EXISTS image_data TEXT NOT NULL DEFAULT ''"
+    )
+    _product_image_column_ready = True
+
+
+def validated_product_image(value):
+    if value is None or value == "":
+        return value, None
+    if not isinstance(value, str):
+        return None, "Envie uma foto válida."
+    match = PRODUCT_IMAGE_DATA_URL.fullmatch(value.strip())
+    if not match:
+        return None, "Envie uma foto JPG, PNG ou WebP válida."
+    image_type, encoded = match.groups()
+    try:
+        raw = base64.b64decode(encoded, validate=True)
+    except (binascii.Error, ValueError):
+        return None, "A foto enviada está corrompida. Tente outra imagem."
+    if not raw or len(raw) > MAX_PRODUCT_IMAGE_BYTES:
+        return None, "A foto ficou grande demais. Tente uma imagem menor."
+    signatures = {
+        "jpeg": raw.startswith(b"\xff\xd8\xff"),
+        "png": raw.startswith(b"\x89PNG\r\n\x1a\n"),
+        "webp": len(raw) >= 12 and raw[:4] == b"RIFF" and raw[8:12] == b"WEBP",
+    }
+    if not signatures[image_type]:
+        return None, "O arquivo enviado não é uma foto válida."
+    canonical = base64.b64encode(raw).decode("ascii")
+    return f"data:image/{image_type};base64,{canonical}", None
 
 
 def format_price(cents):
@@ -282,6 +330,10 @@ def public_product(row):
         "art": row["art"],
         "category": row["category"],
         "active": row["active"],
+        "image_url": (
+            f"/api/products/{row['id']}/image?v={hashlib.sha256(row['image_data'].encode()).hexdigest()[:12]}"
+            if row.get("image_data") else ""
+        ),
     }
 
 
@@ -316,6 +368,9 @@ def product_payload():
         return None, "Escolha um desenho válido."
     if not isinstance(active, bool):
         return None, "Valor de ativo inválido."
+    image_data, image_message = validated_product_image(payload.get("image_data"))
+    if image_message:
+        return None, image_message
     fields = {
         "name": name.strip(),
         "price_cents": price_cents,
@@ -325,8 +380,9 @@ def product_payload():
         "category": category.strip(),
         "art": art,
         "active": active,
+        "image_data": image_data,
     }
-    if any("<" in str(value) or ">" in str(value) for value in fields.values()):
+    if any("<" in str(value) or ">" in str(value) for key, value in fields.items() if key != "image_data"):
         return None, "Não use os caracteres < ou > nos campos."
     return fields, None
 
@@ -352,6 +408,7 @@ def list_products():
     if not DATABASE_URL:
         return api_error("Catálogo indisponível.", 503)
     with connect() as connection:
+        ensure_product_image_column(connection)
         rows = connection.execute(
             f"SELECT {PRODUCT_FIELDS} FROM bunnini_products WHERE active ORDER BY sort_order, id"
         ).fetchall()
@@ -361,6 +418,7 @@ def list_products():
 @app.get("/api/admin/products")
 def admin_list_products():
     with connect() as connection:
+        ensure_product_image_column(connection)
         if require_admin(connection) is None:
             return api_error("Acesso restrito à administradora.", 403)
         rows = connection.execute(
@@ -376,18 +434,20 @@ def admin_create_product():
         return api_error(message, 400)
     slug = slugify(fields["name"])
     with connect() as connection:
+        ensure_product_image_column(connection)
         if require_admin(connection) is None:
             return api_error("Acesso restrito à administradora.", 403)
         try:
             row = connection.execute(
                 """
                 INSERT INTO bunnini_products
-                    (slug, name, price_cents, stock, tag, description, art, category, active, sort_order)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s,
+                    (slug, name, price_cents, stock, tag, description, art, category, active, image_data, sort_order)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
                         (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM bunnini_products))
                 RETURNING """ + PRODUCT_FIELDS,
                 (slug, fields["name"], fields["price_cents"], fields["stock"], fields["tag"],
-                 fields["description"], fields["art"], fields["category"], fields["active"]),
+                 fields["description"], fields["art"], fields["category"], fields["active"],
+                 fields["image_data"] or ""),
             ).fetchone()
         except psycopg.errors.UniqueViolation:
             return api_error("Já existe um produto com esse nome.", 409)
@@ -400,21 +460,50 @@ def admin_update_product(product_id):
     if fields is None:
         return api_error(message, 400)
     with connect() as connection:
+        ensure_product_image_column(connection)
         if require_admin(connection) is None:
             return api_error("Acesso restrito à administradora.", 403)
         row = connection.execute(
             """
             UPDATE bunnini_products
             SET name = %s, price_cents = %s, stock = %s, tag = %s, description = %s,
-                art = %s, category = %s, active = %s, updated_at = CURRENT_TIMESTAMP
+                art = %s, category = %s, active = %s,
+                image_data = CASE WHEN %s THEN %s ELSE image_data END,
+                updated_at = CURRENT_TIMESTAMP
             WHERE id = %s
             RETURNING """ + PRODUCT_FIELDS,
             (fields["name"], fields["price_cents"], fields["stock"], fields["tag"],
-             fields["description"], fields["art"], fields["category"], fields["active"], product_id),
+             fields["description"], fields["art"], fields["category"], fields["active"],
+             fields["image_data"] is not None, fields["image_data"] or "", product_id),
         ).fetchone()
     if row is None:
         return api_error("Produto não encontrado.", 404)
     return jsonify(product=public_product(row))
+
+
+@app.get("/api/products/<int:product_id>/image")
+def product_image(product_id):
+    if not DATABASE_URL:
+        return api_error("Foto indisponível.", 503)
+    with connect() as connection:
+        ensure_product_image_column(connection)
+        row = connection.execute(
+            "SELECT image_data, active FROM bunnini_products WHERE id = %s", (product_id,)
+        ).fetchone()
+        if row is None or not row["image_data"]:
+            return api_error("Foto não encontrada.", 404)
+        if not row["active"] and require_admin(connection) is None:
+            return api_error("Foto não encontrada.", 404)
+    image_data, message = validated_product_image(row["image_data"])
+    if message or not image_data:
+        return api_error("Foto não encontrada.", 404)
+    header, encoded = image_data.split(",", 1)
+    content_type = header.removeprefix("data:").removesuffix(";base64")
+    response = Response(base64.b64decode(encoded), content_type=content_type)
+    response.headers["Cache-Control"] = (
+        "public, max-age=86400, immutable" if row["active"] else "private, no-store"
+    )
+    return response
 
 
 @app.delete("/api/admin/products/<int:product_id>")
