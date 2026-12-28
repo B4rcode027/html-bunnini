@@ -50,8 +50,8 @@ header {
   text-decoration: none;
 }
 .mark {
-  height: 76px;
-  width: 88px;
+  height: 200px;
+  width: 200px;
   border-radius: 0;
   background: transparent;
   position: relative;
@@ -62,8 +62,8 @@ header {
 }
 .mark img {
   display: block;
-  width: 100%;
-  height: 100%;
+  width: 200px;
+  height: 200px;
   object-fit: contain;
 }
 .wordmark {
@@ -1120,9 +1120,13 @@ footer p {
     padding: 10px 17px;
   }
   .mark {
-    height: 64px;
-    width: 76px;
+    height: 120px;
+    width: 120px;
     border-radius: 0;
+  }
+  .mark img {
+    width: 120px;
+    height: 120px;
   }
   .wordmark {
     font-size: 19px;
@@ -1252,9 +1256,13 @@ textarea {
     min-width: 0;
   }
   .mark {
-    flex: 0 0 60px;
-    width: 60px;
-    height: 62px;
+    flex: 0 0 84px;
+    width: 84px;
+    height: 84px;
+  }
+  .mark img {
+    width: 84px;
+    height: 84px;
   }
   .wordmark {
     font-size: 17px;
