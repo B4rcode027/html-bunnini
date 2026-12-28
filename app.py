@@ -11,7 +11,7 @@ import click
 import psycopg
 from dotenv import load_dotenv
 from email_validator import EmailNotValidError, validate_email
-from flask import Flask, jsonify, request, send_from_directory, session
+from flask import Flask, jsonify, render_template, request, send_from_directory, session
 from psycopg.rows import dict_row
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -46,9 +46,25 @@ def connect():
     )
 
 
+CATEGORY_PAGES = {
+    "chaveiros": "Chaveiros",
+    "brincos": "Brincos",
+    "photocards": "PhotoCards",
+    "blocos-de-nota": "Blocos de nota",
+}
+
+
 @app.get("/")
 def storefront():
-    return send_from_directory(ROOT / "templates", "index.html")
+    return render_template("index.html", page_category="")
+
+
+@app.get("/categoria/<category_slug>")
+def category_storefront(category_slug):
+    page_category = CATEGORY_PAGES.get(category_slug)
+    if page_category is None:
+        return "Categoria não encontrada.", 404
+    return render_template("index.html", page_category=page_category)
 
 
 @app.cli.command("check-db")

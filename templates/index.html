@@ -30,43 +30,32 @@
           <button class="search-clear" id="clearProductSearch" type="button" aria-label="Limpar busca" hidden>×</button>
         </form><div class="nav-actions"
           ><button class="login" id="loginBtn" type="button"><span aria-hidden="true">♡</span><span id="loginLabel">Entrar</span></button></div
-        ></nav
-      ></header
-    >
+        ></nav>
+      <nav class="header-category-nav" aria-label="Categorias do catálogo">
+        <a class="header-category-link" href="/categoria/chaveiros" {% if page_category == "Chaveiros" %}aria-current="page"{% endif %}>Chaveiro</a>
+        <a class="header-category-link" href="/categoria/brincos" {% if page_category == "Brincos" %}aria-current="page"{% endif %}>Brincos</a>
+        <a class="header-category-link" href="/categoria/photocards" {% if page_category == "PhotoCards" %}aria-current="page"{% endif %}>Photocards</a>
+        <a class="header-category-link" href="/categoria/blocos-de-nota" {% if page_category == "Blocos de nota" %}aria-current="page"{% endif %}>Blocos de Nota</a>
+      </nav>
+    </header>
     <button
       class="cart-trigger cart-fab"
       id="openCart"
       type="button"
       aria-label="Abrir resumo do pedido"
       ><span aria-hidden="true">🛍</span><span>Meu pedido</span><b id="cartCount">0</b></button
-    ><main id="inicio"
-      ><section class="hero-banner" aria-label="Destaque da Bunnini Store"><img src="/assets/banner.jpeg" alt="Banner da Bunnini Store" /></section>
+    ><main id="inicio" data-page-category="{{ page_category }}">
+      {% if not page_category %}
+      <section class="hero-banner" aria-label="Destaque da Bunnini Store"><img src="/assets/banner.jpeg" alt="Banner da Bunnini Store" /></section>
+      {% endif %}
       <section class="products" id="catalogo"
-        ><div class="section-heading"
-          ><div><span class="eyebrow">nossos favoritos</span><h2>Catálogo</h2></div
-          ><p>Pequenos detalhes, muito amor.</p></div
-        ><nav class="category-tabs" aria-label="Categorias de produtos"
-          ><button class="category-tab" data-category="Todos" aria-pressed="true"
-            ><span class="category-photo"><img src="/assets/todos.png" alt="" /></span
-            ><span class="category-label">Todos</span></button
-          ><button class="category-tab" data-category="Chaveiros" aria-pressed="false"
-            ><span class="category-photo keychains"
-              ><img src="/assets/chaveiros.png" alt="" /></span
-            ><span class="category-label">Chaveiros</span></button
-          ><button class="category-tab" data-category="Brincos" aria-pressed="false"
-            ><span class="category-photo earrings"
-              ><img src="/assets/brincos.png" alt="" /></span
-            ><span class="category-label">Brincos</span></button
-          ><button class="category-tab" data-category="PhotoCards" aria-pressed="false"
-            ><span class="category-photo photocards"
-              ><img src="/assets/photocards.jpg" alt="" /></span
-            ><span class="category-label">PhotoCards</span></button
-          ><button class="category-tab" data-category="Blocos de nota" aria-pressed="false"
-            ><span class="category-photo hama"
-              ><img src="/assets/blocos-de-nota.jpg" alt="" /></span
-            ><span class="category-label">Blocos de nota</span></button
-          ></nav
-        ><div class="grid" id="productGrid"></div
+        >{% if page_category %}
+        <div class="category-page-heading">
+          <span class="eyebrow">catálogo especial</span>
+          <h1>{{ page_category }}</h1>
+          <p>Escolha seu mimo favorito. ♡</p>
+        </div>
+      {% endif %}<div class="grid" id="productGrid"></div
       ></section>
       <section class="benefits" aria-label="Informações da loja"
         ><div class="benefit-row"
@@ -263,6 +252,7 @@
       };
 
       // Exibição, busca e filtros do catálogo
+      const PAGE_CATEGORY = document.querySelector("#inicio").dataset.pageCategory || "";
       const productSearch = document.querySelector("#productSearch");
       const clearProductSearch = document.querySelector("#clearProductSearch");
       function normalizeSearchText(value) {
@@ -271,7 +261,7 @@
           .replace(/[\u0300-\u036f]/g, "")
           .toLowerCase();
       }
-      function render(category = "Todos") {
+      function render(category = PAGE_CATEGORY || "Todos") {
         const query = normalizeSearchText(productSearch.value.trim());
         const visible = products.filter((product) => {
           const matchesCategory = category === "Todos" || product.category === category;
@@ -315,16 +305,14 @@
       }
       productSearch.addEventListener("input", () => {
         clearProductSearch.hidden = !productSearch.value;
-        const activeCategory = document.querySelector('.category-tab[aria-pressed="true"]');
-        render(activeCategory ? activeCategory.dataset.category : "Todos");
+        render(PAGE_CATEGORY || "Todos");
         animateCategorySwitch();
       });
       clearProductSearch.addEventListener("click", () => {
         productSearch.value = "";
         clearProductSearch.hidden = true;
         productSearch.focus();
-        const activeCategory = document.querySelector('.category-tab[aria-pressed="true"]');
-        render(activeCategory ? activeCategory.dataset.category : "Todos");
+        render(PAGE_CATEGORY || "Todos");
         animateCategorySwitch();
       });
       document.querySelector("#productSearchForm").addEventListener("submit", (event) => {
@@ -337,23 +325,11 @@
         .then((data) => {
           if (data && Array.isArray(data.products) && data.products.length) {
             products = data.products;
-            const pressed = document.querySelector('.category-tab[aria-pressed="true"]');
-            render(pressed ? pressed.dataset.category : "Todos");
+            render(PAGE_CATEGORY || "Todos");
             updateProductLimits();
           }
         })
         .catch(() => {});
-      document.querySelectorAll(".category-tab").forEach((tab) =>
-        tab.addEventListener("click", () => {
-          document
-            .querySelectorAll(".category-tab")
-            .forEach((t) => t.setAttribute("aria-pressed", "false"));
-          tab.setAttribute("aria-pressed", "true");
-          render(tab.dataset.category);
-          updateProductLimits();
-          animateCategorySwitch();
-        }),
-      );
 
       // Sacola e controle de quantidades
       const cartDrawer = document.querySelector("#cartDrawer");
