@@ -24,8 +24,11 @@
   <body>
     <header
       ><nav class="nav" aria-label="Navegação principal"
-        ><a class="brand" href="#inicio" aria-label="Bunnini Store, início"><span class="mark"><img src="/assets/logo.png?v=2" alt="Bunnini Store" /></span></a
-        ><div class="nav-actions"
+        ><a class="brand" href="#inicio" aria-label="Bunnini Store, início"><span class="mark"><img src="/assets/logo.png?v=2" alt="Bunnini Store" /></span></a><form class="nav-search" id="productSearchForm" role="search" aria-label="Buscar produtos">
+          <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.6"></circle><path d="m16 16 4.3 4.3"></path></svg>
+          <input id="productSearch" type="search" placeholder="Buscar produtos..." aria-label="Buscar no catálogo" autocomplete="off" />
+          <button class="search-clear" id="clearProductSearch" type="button" aria-label="Limpar busca" hidden>×</button>
+        </form><div class="nav-actions"
           ><button class="login" id="loginBtn" type="button"><span aria-hidden="true">♡</span><span id="loginLabel">Entrar</span></button></div
         ></nav
       ></header
@@ -274,10 +277,24 @@
         bunny: `<svg viewBox="0 0 160 160" aria-hidden="true"><path d="M55 58C37 28 44 14 53 14c14 0 19 23 23 40m27 4c19-30 12-44 3-44-14 0-19 23-23 40" fill="#fff" stroke="#eab3c5" stroke-width="3"/><path d="M60 42c8 8 10 12 12 22m27-22c-8 8-10 12-12 22" stroke="#e89ab4" stroke-width="3" fill="none"/><ellipse cx="80" cy="92" rx="42" ry="38" fill="#fff" stroke="#eab3c5" stroke-width="3"/><circle cx="65" cy="88" r="3" fill="#70535d"/><circle cx="95" cy="88" r="3" fill="#70535d"/><path d="M77 96q3 4 6 0" fill="none" stroke="#cf829b" stroke-width="2"/><circle cx="56" cy="98" r="6" fill="#f4c1d1"/><circle cx="104" cy="98" r="6" fill="#f4c1d1"/><path d="M105 115c13-8 23-5 24 2 1 7-10 11-20 8" fill="#fff" stroke="#eab3c5" stroke-width="3"/><path d="M108 53l5-9 6 9 10 1-8 6 2 9-9-5-8 5 2-9-7-6z" fill="#efd98e" stroke="#d4ba6c" stroke-width="2"/></svg>`,
       };
 
-      // Exibição e filtros do catálogo
+      // Exibição, busca e filtros do catálogo
+      const productSearch = document.querySelector("#productSearch");
+      const clearProductSearch = document.querySelector("#clearProductSearch");
+      function normalizeSearchText(value) {
+        return String(value || "")
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .toLowerCase();
+      }
       function render(category = "Todos") {
-        const visible =
-          category === "Todos" ? products : products.filter((p) => p.category === category);
+        const query = normalizeSearchText(productSearch.value.trim());
+        const visible = products.filter((product) => {
+          const matchesCategory = category === "Todos" || product.category === category;
+          const searchContent = normalizeSearchText(
+            [product.name, product.desc, product.tag, product.category].filter(Boolean).join(" "),
+          );
+          return matchesCategory && searchContent.includes(query);
+        });
         document.querySelector("#productGrid").innerHTML = visible.length
           ? visible
               .map(
@@ -285,7 +302,9 @@
                   `<article class="card" data-id="${p.id}"><div class="product-art"><span class="tag">${p.tag}</span>${drawings[p.art]}</div><div class="card-info"><div class="product-top"><h3>${p.name}</h3><span class="price">${p.price}</span></div><p class="desc">${p.desc}</p><div class="card-bottom"><span class="stock ${p.stock < 5 ? "low" : ""}">${p.stock < 5 ? "só " + p.stock + " disponíveis" : p.stock + " em estoque"}</span><button class="buy" aria-expanded="false">Ver detalhes <span>＋</span></button></div></div><div class="details"><p>${p.desc} Uma escolha linda para presentear ou se presentear. ♡</p><div class="quantity-row"><span>Quantidade</span><div class="quantity-control"><button class="qty-btn" type="button" data-qty-step="-1" aria-label="Diminuir quantidade">−</button><input class="qty-input" type="number" min="1" max="${p.stock}" value="1" aria-label="Quantidade de ${p.name}"><button class="qty-btn" type="button" data-qty-step="1" aria-label="Aumentar quantidade">＋</button></div></div><button class="add-to-cart" type="button" data-id="${p.id}">Adicionar ao pedido ♡</button><p class="ig-note">${p.stock} unidade(s) disponíveis</p></div></article>`,
               )
               .join("")
-          : '<div class="empty-category">Essa categoria está sendo preparada com carinho. Em breve, novidades por aqui! ♡</div>';
+          : query
+            ? '<div class="empty-category">Não encontrei produtos com esse termo. Tente outra busca. ♡</div>'
+            : '<div class="empty-category">Essa categoria está sendo preparada com carinho. Em breve, novidades por aqui! ♡</div>';
         document.querySelectorAll(".buy").forEach((b) =>
           b.addEventListener("click", () => {
             const card = b.closest(".card"),
@@ -309,6 +328,24 @@
         void grid.offsetWidth;
         grid.classList.add("category-switching");
       }
+      productSearch.addEventListener("input", () => {
+        clearProductSearch.hidden = !productSearch.value;
+        const activeCategory = document.querySelector('.category-tab[aria-pressed="true"]');
+        render(activeCategory ? activeCategory.dataset.category : "Todos");
+        animateCategorySwitch();
+      });
+      clearProductSearch.addEventListener("click", () => {
+        productSearch.value = "";
+        clearProductSearch.hidden = true;
+        productSearch.focus();
+        const activeCategory = document.querySelector('.category-tab[aria-pressed="true"]');
+        render(activeCategory ? activeCategory.dataset.category : "Todos");
+        animateCategorySwitch();
+      });
+      document.querySelector("#productSearchForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        document.querySelector("#catalogo").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
       render();
       fetch("/api/products")
         .then((response) => (response.ok ? response.json() : null))
