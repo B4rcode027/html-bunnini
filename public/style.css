@@ -1058,6 +1058,7 @@ body.cart-open {
 }
 .checkout-whatsapp {
   background: #71896f;
+  text-decoration: none;
 }
 .checkout-button:disabled {
   opacity: 0.45;

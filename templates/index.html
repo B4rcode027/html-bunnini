@@ -113,8 +113,8 @@
           <a class="order-instagram-fallback" id="orderInstagramFallback" target="_blank" rel="noopener noreferrer">
             Abrir o perfil se o chat não carregar
           </a>
-        </div        ><button class="checkout-button checkout-whatsapp" id="checkoutWhatsApp" type="button"
-          >☏ &nbsp; Enviar pedido pelo WhatsApp</button
+        </div        ><a class="checkout-button checkout-whatsapp" id="checkoutWhatsApp" href="#" target="_blank" rel="noopener noreferrer"
+          >☏ &nbsp; Enviar pedido pelo WhatsApp</a
         ></div
       ></aside
     ><footer
@@ -349,6 +349,7 @@
       const cartCount = document.querySelector("#cartCount");
       const checkoutFeedback = document.querySelector("#checkoutFeedback");
       const checkoutInstagram = document.querySelector("#checkoutInstagram");
+      const checkoutWhatsApp = document.querySelector("#checkoutWhatsApp");
       const instagramOrder = document.querySelector("#instagramOrder");
       const orderMessagePreview = document.querySelector("#orderMessagePreview");
       const copyInstagramOrder = document.querySelector("#copyInstagramOrder");
@@ -468,6 +469,7 @@
         checkoutInstagram.setAttribute("aria-expanded", "false");
         orderMessagePreview.value = "";
         instagramOrderStatus.textContent = "";
+        updateWhatsAppLink();
       }
       function setCartQuantity(id, qty) {
         const p = products.find((item) => item.id === id);
@@ -563,6 +565,17 @@
           "\nPodem confirmar a disponibilidade? ♡"
         );
       }
+      function updateWhatsAppLink() {
+        const phone = WHATSAPP_PHONE.replace(/\D/g, "");
+        if (!cart.size || !phone) {
+          checkoutWhatsApp.href = "#";
+          return;
+        }
+        const message = encodeURIComponent(orderText());
+        checkoutWhatsApp.href = isMobileDevice
+          ? "https://wa.me/" + phone + "?text=" + message
+          : "https://web.whatsapp.com/send?phone=" + phone + "&text=" + message;
+      }
       checkoutInstagram.addEventListener("click", () => {
         if (!cart.size) {
           checkoutFeedback.textContent = "Adicione algum produto ao pedido primeiro.";
@@ -594,23 +607,11 @@
         }
       });
 
-      document.querySelector("#checkoutWhatsApp").addEventListener("click", () => {
+      checkoutWhatsApp.addEventListener("click", (event) => {
         if (!cart.size) {
+          event.preventDefault();
           checkoutFeedback.textContent = "Adicione algum produto ao pedido primeiro.";
-          return;
         }
-        const phone = WHATSAPP_PHONE.replace(/\D/g, "");
-        if (!phone) {
-          checkoutFeedback.textContent =
-            "Configure WHATSAPP_PHONE no início do index.html para abrir o WhatsApp da loja.";
-          return;
-        }
-        const message = orderText();
-        window.open(
-          "https://wa.me/" + phone + "?text=" + encodeURIComponent(message),
-          "_blank",
-          "noopener,noreferrer",
-        );
       });
       drawCart();
     </script>
