@@ -49,17 +49,6 @@
       {% if not page_category %}
       <section class="hero-banner" aria-label="Destaque da Bunnini Store"><img src="/assets/banner.jpeg" alt="Banner da Bunnini Store" /></section>
       {% endif %}
-      {% if not page_category %}
-      <section class="quick-categories" aria-labelledby="quickCategoriesTitle">
-        <div class="quick-categories-heading"><span aria-hidden="true">♡</span><h2 id="quickCategoriesTitle">Nossas Categorias</h2><span aria-hidden="true">♡</span></div>
-        <nav class="quick-category-list" aria-label="Escolha uma categoria">
-          <a class="quick-category-card" href="/categoria/chaveiros"><span class="quick-category-photo"><img src="/assets/chaveiros.png" alt="" /></span><span>Chaveiro</span></a>
-          <a class="quick-category-card" href="/categoria/brincos"><span class="quick-category-photo"><img src="/assets/brincos.png" alt="" /></span><span>Brincos</span></a>
-          <a class="quick-category-card" href="/categoria/photocards"><span class="quick-category-photo"><img src="/assets/photocards.jpg" alt="" /></span><span>Photocards</span></a>
-          <a class="quick-category-card" href="/categoria/blocos-de-nota"><span class="quick-category-photo"><img src="/assets/blocos-de-nota.jpg" alt="" /></span><span>Blocos de Nota</span></a>
-        </nav>
-      </section>
-      {% endif %}
       <section class="products" id="catalogo">
         {% if page_category %}
         <div class="category-page-heading">
