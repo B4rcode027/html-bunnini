@@ -494,9 +494,9 @@ header {
 }
 .cart-icon {
   display: block;
-  width: 14px;
-  height: 14px;
-  flex: 0 0 14px;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 25px;
   object-fit: contain;
 }
 .cart-trigger:hover {
