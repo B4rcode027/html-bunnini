@@ -460,35 +460,27 @@
           units += qty;
           const subtotal = cents(p.price) * qty;
           total += subtotal;
-          rows.push(
-            '<div class="cart-line"><div><div class="cart-line-name">' +
-              p.name +
-              '</div><div class="cart-line-price">' +
-              money(cents(p.price)) +
-              ' cada</div></div><div class="cart-line-tools"><button class="qty-btn" type="button" data-cart-step="-1" data-id="' +
-              p.id +
-              '" aria-label="Diminuir ' +
-              p.name +
-              '">−</button><input class="cart-qty" type="number" min="1" max="' +
-              p.stock +
-              '" value="' +
-              qty +
-              '" data-cart-quantity data-id="' +
-              p.id +
-              '" aria-label="Quantidade de ' +
-              p.name +
-              '"><button class="qty-btn" type="button" data-cart-step="1" data-id="' +
-              p.id +
-              '" aria-label="Aumentar ' +
-              p.name +
-              '">＋</button><button class="cart-remove" type="button" data-cart-remove data-id="' +
-              p.id +
-              '" aria-label="Remover ' +
-              p.name +
-              '">×</button></div><div class="cart-line-subtotal">' +
-              money(subtotal) +
-              "</div></div>",
-          );
+          // Dados do catálogo podem conter aspas e outros caracteres de HTML.
+          // Escapar cada valor antes de inseri-lo como texto ou atributo da sacola.
+          const name = escapeHtml(p.name);
+          const productId = escapeHtml(p.id);
+          const stock = escapeHtml(p.stock);
+          const quantity = escapeHtml(qty);
+          rows.push(`
+            <div class="cart-line">
+              <div>
+                <div class="cart-line-name">${name}</div>
+                <div class="cart-line-price">${escapeHtml(money(cents(p.price)))} cada</div>
+              </div>
+              <div class="cart-line-tools">
+                <button class="qty-btn" type="button" data-cart-step="-1" data-id="${productId}" aria-label="Diminuir ${name}">−</button>
+                <input class="cart-qty" type="number" min="1" max="${stock}" value="${quantity}" data-cart-quantity data-id="${productId}" aria-label="Quantidade de ${name}">
+                <button class="qty-btn" type="button" data-cart-step="1" data-id="${productId}" aria-label="Aumentar ${name}">＋</button>
+                <button class="cart-remove" type="button" data-cart-remove data-id="${productId}" aria-label="Remover ${name}">×</button>
+              </div>
+              <div class="cart-line-subtotal">${escapeHtml(money(subtotal))}</div>
+            </div>
+          `);
         }
         cartItems.innerHTML = rows.length
           ? rows.join("")
