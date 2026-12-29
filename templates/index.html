@@ -342,10 +342,12 @@
                   : art;
                 return `<article class="category-listing-card"><a class="category-listing-media" href="${href}" aria-label="Ver ${name}">${listingMedia}${photos.length > 1 ? `<span class="listing-photo-count">+${photos.length - 1} fotos</span>` : ""}</a><div class="category-listing-info"><span class="category-product-tag">${escapeHtml(p.tag || PAGE_CATEGORY)}</span><h2><a href="${href}">${name}</a></h2><p>${escapeHtml(p.desc)}</p><div class="category-listing-bottom"><span class="category-product-stock ${p.stock > 0 && p.stock < 5 ? "low" : ""}">${p.stock > 0 ? `${p.stock} em estoque` : "Fora de estoque"}</span><strong>${escapeHtml(p.price)}</strong></div><a class="category-detail-link" href="${href}">Ver detalhes <span aria-hidden="true">→</span></a></div></article>`;
               }
-              const media = p.image_url
-                ? `<img class="product-photo" src="${escapeHtml(p.image_url)}" alt="Foto de ${name}" loading="lazy" />`
+              const href = `/produto/${encodeURIComponent(p.id)}`;
+              const photos = p.image_urls?.length ? p.image_urls : p.image_url ? [p.image_url] : [];
+              const listingMedia = photos.length
+                ? `<img src="${escapeHtml(photos[0])}" alt="${name}" loading="lazy">`
                 : art;
-              return `<article class="card"><a class="product-art product-card-link" href="/produto/${encodeURIComponent(p.id)}" aria-label="Ver detalhes de ${name}"><span class="tag">${escapeHtml(p.tag)}</span>${media}</a><div class="card-info"><div class="product-top"><h3><a href="/produto/${encodeURIComponent(p.id)}">${name}</a></h3><span class="price">${escapeHtml(p.price)}</span></div><p class="desc">${escapeHtml(p.desc)}</p><div class="card-bottom"><span class="stock ${p.stock < 5 ? "low" : ""}">${p.stock < 5 ? "só " + p.stock + " disponíveis" : p.stock + " em estoque"}</span><a class="buy" href="/produto/${encodeURIComponent(p.id)}">Ver detalhes <span>＋</span></a></div></div></article>`;
+              return `<article class="category-listing-card"><a class="category-listing-media" href="${href}" aria-label="Ver ${name}">${listingMedia}${photos.length > 1 ? `<span class="listing-photo-count">+${photos.length - 1} fotos</span>` : ""}</a><div class="category-listing-info"><span class="category-product-tag">${escapeHtml(p.tag || p.category || "feito com carinho")}</span><h2><a href="${href}">${name}</a></h2><p>${escapeHtml(p.desc)}</p><div class="category-listing-bottom"><span class="category-product-stock ${p.stock > 0 && p.stock < 5 ? "low" : ""}">${p.stock > 0 ? `${p.stock} em estoque` : "Fora de estoque"}</span><strong>${escapeHtml(p.price)}</strong></div><a class="category-detail-link" href="${href}">Ver detalhes <span aria-hidden="true">→</span></a></div></article>`;
             }).join("")
           : query
             ? '<div class="empty-category">Não encontrei produtos com esse termo. Tente outra busca. ♡</div>'
