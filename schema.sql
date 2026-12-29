@@ -39,5 +39,7 @@ CREATE TABLE IF NOT EXISTS bunnini_products (
 );
 
 ALTER TABLE bunnini_products ADD COLUMN IF NOT EXISTS image_data TEXT NOT NULL DEFAULT '';
+ALTER TABLE bunnini_products ADD COLUMN IF NOT EXISTS image_data_2 TEXT NOT NULL DEFAULT '';
+ALTER TABLE bunnini_products ADD COLUMN IF NOT EXISTS image_data_3 TEXT NOT NULL DEFAULT '';
 
 COMMIT;

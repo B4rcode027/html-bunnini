@@ -10,7 +10,7 @@
       content="Acessórios delicados e cheios de charme. Conheça o catálogo Bunnini Store."
     />
     <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
-    <title>Bunnini Store</title>
+    <title>{% if page_product %}{{ page_product.name }} · Bunnini Store{% else %}Bunnini Store{% endif %}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" /><link
       rel="preconnect"
       href="https://fonts.gstatic.com"
@@ -19,7 +19,7 @@
       href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="/style.css?v=3" />
+    <link rel="stylesheet" href="/style.css?v=4" />
   </head>
   <body>
     <header>
@@ -45,21 +45,25 @@
       type="button"
       aria-label="Abrir resumo do pedido"
       ><span aria-hidden="true">🛍</span><span>Meu pedido</span><b id="cartCount">0</b></button
-    ><main id="inicio" data-page-category="{{ page_category }}">
+    ><main id="inicio" data-page-category="{{ page_category }}" data-page-product="{{ page_product.id if page_product else '' }}">
       {% if not page_category %}
       <section class="hero-banner" aria-label="Destaque da Bunnini Store"><img src="/assets/banner.jpeg" alt="Banner da Bunnini Store" /></section>
       {% endif %}
       <section class="products" id="catalogo">
-        {% if page_category %}
+        {% if page_product %}
+        <nav class="product-breadcrumb" aria-label="Você está em"><a href="/">Início</a><span aria-hidden="true">›</span>{% if page_category_slug %}<a href="/categoria/{{ page_category_slug }}">{{ page_category }}</a><span aria-hidden="true">›</span>{% endif %}<span>{{ page_product.name }}</span></nav>
+        <div class="product-detail-layout" id="productDetail"></div>
+        {% elif page_category %}
         <div class="category-page-heading">
           <span class="eyebrow">catálogo especial</span>
           <h1>{{ page_category }}</h1>
           <p>Escolha seu mimo favorito. ♡</p>
         </div>
+        <div class="grid category-product-list" id="productGrid"></div>
         {% else %}
         <div class="featured-products-heading"><span aria-hidden="true">♡</span><h2>Os Mais Amados</h2><span aria-hidden="true">♡</span></div>
-        {% endif %}<div class="grid{% if page_category %} category-product-list{% endif %}" id="productGrid"></div
-      ></section>
+        <div class="grid" id="productGrid"></div>
+        {% endif %}</section>
       <section class="benefits" aria-label="Informações da loja"
         ><div class="benefit-row"
           ><div class="benefit"
@@ -256,6 +260,18 @@
 
       // Exibição, busca e filtros do catálogo
       const PAGE_CATEGORY = document.querySelector("#inicio").dataset.pageCategory || "";
+      const PAGE_PRODUCT = {{ page_product|tojson if page_product else "null" }};
+      if (PAGE_PRODUCT) products = [PAGE_PRODUCT];
+      let cart = new Map();
+      let persistedCart = {};
+      try { persistedCart = JSON.parse(localStorage.getItem("bunniniStoreCart") || "{}"); } catch {}
+      function restoreCart() {
+        for (const [id, qty] of Object.entries(persistedCart)) {
+          const product = products.find((item) => item.id === id);
+          if (product && qty > 0) cart.set(id, Math.min(product.stock, Math.floor(qty)));
+        }
+      }
+      restoreCart();
       const productSearch = document.querySelector("#productSearch");
       const clearProductSearch = document.querySelector("#clearProductSearch");
       function escapeHtml(value) {
@@ -267,7 +283,45 @@
           .replace(/[\u0300-\u036f]/g, "")
           .toLowerCase();
       }
+      const categorySlugs = {
+        "Chaveiros": "chaveiros",
+        "Brincos": "brincos",
+        "PhotoCards": "photocards",
+        "Blocos de nota": "blocos-de-nota",
+      };
+      function renderProductDetail(product) {
+        const imageUrls = product.image_urls?.length ? product.image_urls : product.image_url ? [product.image_url] : [];
+        const name = escapeHtml(product.name);
+        const gallery = imageUrls.length
+          ? `<img class="product-detail-main-image" data-product-main src="${escapeHtml(imageUrls[0])}" alt="${name}" />${imageUrls.length > 1 ? `<button class="detail-gallery-arrow detail-gallery-prev" type="button" data-detail-gallery-step="-1" aria-label="Foto anterior">‹</button><button class="detail-gallery-arrow detail-gallery-next" type="button" data-detail-gallery-step="1" aria-label="Próxima foto">›</button><span class="detail-gallery-count" data-detail-gallery-count>1 / ${imageUrls.length}</span><div class="product-thumbnails">${imageUrls.map((url, index) => `<button class="product-thumbnail${index === 0 ? " active" : ""}" type="button" data-detail-thumb="${index}" aria-label="Ver foto ${index + 1}" aria-pressed="${index === 0}"><img src="${escapeHtml(url)}" alt="" /></button>`).join("")}</div>` : ""}`
+          : `<div class="product-detail-artwork" role="img" aria-label="Ilustração de ${name}">${drawings[product.art] || drawings.bow}</div>`;
+        const stockRemaining = Math.max(0, product.stock - (cart?.get(product.id) || 0));
+        const categoryHref = categorySlugs[product.category] ? `/categoria/${categorySlugs[product.category]}` : "/";
+        document.querySelector("#productDetail").innerHTML = `<article class="product-detail-card" data-id="${escapeHtml(product.id)}"><div class="product-detail-media" data-detail-gallery-index="0">${gallery}</div><div class="product-detail-info"><span class="category-product-tag">${escapeHtml(product.tag || product.category || "feito com carinho")}</span><h1>${name}</h1><strong class="product-detail-price">${escapeHtml(product.price)}</strong><p class="product-detail-description">${escapeHtml(product.desc)}</p><p class="detail-stock ${stockRemaining > 0 && stockRemaining < 5 ? "low" : ""}">${stockRemaining > 0 ? `${stockRemaining} unidade(s) disponível(is)` : "Fora de estoque"}</p><div class="quantity-row"><label for="detailQuantity">Quantidade</label><div class="quantity-control"><button class="qty-btn" type="button" data-qty-step="-1" aria-label="Diminuir quantidade">−</button><input class="qty-input" id="detailQuantity" type="number" min="1" max="${Math.max(1, stockRemaining)}" value="1" aria-label="Quantidade de ${name}" ${stockRemaining === 0 ? "disabled" : ""}><button class="qty-btn" type="button" data-qty-step="1" aria-label="Aumentar quantidade">＋</button></div></div><button class="add-to-cart" type="button" data-id="${escapeHtml(product.id)}" ${stockRemaining === 0 ? "disabled" : ""}>${stockRemaining === 0 ? "Fora de estoque" : "Adicionar ao carrinho ♡"}</button><a class="back-to-category" href="${categoryHref}">← Voltar para ${escapeHtml(product.category || "o catálogo")}</a></div></article>`;
+        const media = document.querySelector(".product-detail-media");
+        const setPhoto = (index) => {
+          if (!imageUrls.length) return;
+          const next = (index + imageUrls.length) % imageUrls.length;
+          media.dataset.detailGalleryIndex = String(next);
+          media.querySelector("[data-product-main]").src = imageUrls[next];
+          media.querySelectorAll("[data-detail-thumb]").forEach((thumb, thumbIndex) => {
+            thumb.classList.toggle("active", thumbIndex === next);
+            thumb.setAttribute("aria-pressed", String(thumbIndex === next));
+          });
+          const count = media.querySelector("[data-detail-gallery-count]");
+          if (count) count.textContent = `${next + 1} / ${imageUrls.length}`;
+        };
+        media.querySelectorAll("[data-detail-gallery-step]").forEach((button) => button.addEventListener("click", () => {
+          setPhoto(Number(media.dataset.detailGalleryIndex) + Number(button.dataset.detailGalleryStep));
+        }));
+        media.querySelectorAll("[data-detail-thumb]").forEach((button) => button.addEventListener("click", () => setPhoto(Number(button.dataset.detailThumb))));
+      }
       function render(category = PAGE_CATEGORY || "Todos") {
+        if (PAGE_PRODUCT) {
+          const product = products.find((item) => item.id === PAGE_PRODUCT.id) || PAGE_PRODUCT;
+          renderProductDetail(product);
+          return;
+        }
         const query = normalizeSearchText(productSearch.value.trim());
         const visible = products.filter((product) => {
           const matchesCategory = category === "Todos" || product.category === category;
@@ -281,51 +335,25 @@
               const art = drawings[p.art] || drawings.bow;
               const name = escapeHtml(p.name);
               if (PAGE_CATEGORY) {
-                const gallery = p.image_url
-                  ? `<div class="category-gallery-slide"><img src="${escapeHtml(p.image_url)}" alt="Foto de ${name}" loading="lazy"></div><div class="category-gallery-slide" hidden><div class="category-artwork" role="img" aria-label="Ilustração de ${name}">${art}</div></div>`
-                  : `<div class="category-gallery-slide"><div class="category-artwork" role="img" aria-label="Ilustração de ${name}">${art}</div></div>`;
-                const arrows = p.image_url
-                  ? `<button class="gallery-arrow gallery-prev" type="button" data-gallery-step="-1" aria-label="Imagem anterior de ${name}">‹</button><button class="gallery-arrow gallery-next" type="button" data-gallery-step="1" aria-label="Próxima imagem de ${name}">›</button><span class="gallery-count" aria-live="polite">1 / 2</span>`
-                  : `<span class="gallery-count">1 / 1</span>`;
-                return `<article class="category-product-card" data-id="${escapeHtml(p.id)}"><div class="category-gallery" data-gallery-index="0">${gallery}${arrows}</div><div class="category-product-info"><span class="category-product-tag">${escapeHtml(p.tag || PAGE_CATEGORY)}</span><div class="category-product-heading"><h2>${name}</h2><strong class="category-product-price">${escapeHtml(p.price)}</strong></div><p class="category-product-description">${escapeHtml(p.desc)}</p><p class="category-product-stock ${p.stock < 5 ? "low" : ""}">${p.stock > 0 ? `${p.stock} unidade(s) disponível(is)` : "Fora de estoque"}</p><div class="quantity-row"><label for="qty-${escapeHtml(p.id)}">Quantidade</label><div class="quantity-control"><button class="qty-btn" type="button" data-qty-step="-1" aria-label="Diminuir quantidade">−</button><input class="qty-input" id="qty-${escapeHtml(p.id)}" type="number" min="1" max="${p.stock}" value="1" aria-label="Quantidade de ${name}"><button class="qty-btn" type="button" data-qty-step="1" aria-label="Aumentar quantidade">＋</button></div></div><button class="add-to-cart" type="button" data-id="${escapeHtml(p.id)}">Adicionar ao carrinho ♡</button><p class="ig-note">${p.stock} unidade(s) disponíveis</p></div></article>`;
+                const href = `/produto/${encodeURIComponent(p.id)}`;
+                const photos = p.image_urls?.length ? p.image_urls : p.image_url ? [p.image_url] : [];
+                const listingMedia = photos.length
+                  ? `<img src="${escapeHtml(photos[0])}" alt="${name}" loading="lazy">`
+                  : art;
+                return `<article class="category-listing-card"><a class="category-listing-media" href="${href}" aria-label="Ver ${name}">${listingMedia}${photos.length > 1 ? `<span class="listing-photo-count">+${photos.length - 1} fotos</span>` : ""}</a><div class="category-listing-info"><span class="category-product-tag">${escapeHtml(p.tag || PAGE_CATEGORY)}</span><h2><a href="${href}">${name}</a></h2><p>${escapeHtml(p.desc)}</p><div class="category-listing-bottom"><span class="category-product-stock ${p.stock > 0 && p.stock < 5 ? "low" : ""}">${p.stock > 0 ? `${p.stock} em estoque` : "Fora de estoque"}</span><strong>${escapeHtml(p.price)}</strong></div><a class="category-detail-link" href="${href}">Ver detalhes <span aria-hidden="true">→</span></a></div></article>`;
               }
               const media = p.image_url
                 ? `<img class="product-photo" src="${escapeHtml(p.image_url)}" alt="Foto de ${name}" loading="lazy" />`
                 : art;
-              return `<article class="card" data-id="${escapeHtml(p.id)}"><div class="product-art"><span class="tag">${escapeHtml(p.tag)}</span>${media}</div><div class="card-info"><div class="product-top"><h3>${name}</h3><span class="price">${escapeHtml(p.price)}</span></div><p class="desc">${escapeHtml(p.desc)}</p><div class="card-bottom"><span class="stock ${p.stock < 5 ? "low" : ""}">${p.stock < 5 ? "só " + p.stock + " disponíveis" : p.stock + " em estoque"}</span><button class="buy" aria-expanded="false">Ver detalhes <span>＋</span></button></div></div><div class="details"><p>${escapeHtml(p.desc)} Uma escolha linda para presentear ou se presentear. ♡</p><div class="quantity-row"><span>Quantidade</span><div class="quantity-control"><button class="qty-btn" type="button" data-qty-step="-1" aria-label="Diminuir quantidade">−</button><input class="qty-input" type="number" min="1" max="${p.stock}" value="1" aria-label="Quantidade de ${name}"><button class="qty-btn" type="button" data-qty-step="1" aria-label="Aumentar quantidade">＋</button></div></div><button class="add-to-cart" type="button" data-id="${escapeHtml(p.id)}">Adicionar ao pedido ♡</button><p class="ig-note">${p.stock} unidade(s) disponíveis</p></div></article>`;
+              return `<article class="card"><a class="product-art product-card-link" href="/produto/${encodeURIComponent(p.id)}" aria-label="Ver detalhes de ${name}"><span class="tag">${escapeHtml(p.tag)}</span>${media}</a><div class="card-info"><div class="product-top"><h3><a href="/produto/${encodeURIComponent(p.id)}">${name}</a></h3><span class="price">${escapeHtml(p.price)}</span></div><p class="desc">${escapeHtml(p.desc)}</p><div class="card-bottom"><span class="stock ${p.stock < 5 ? "low" : ""}">${p.stock < 5 ? "só " + p.stock + " disponíveis" : p.stock + " em estoque"}</span><a class="buy" href="/produto/${encodeURIComponent(p.id)}">Ver detalhes <span>＋</span></a></div></div></article>`;
             }).join("")
           : query
             ? '<div class="empty-category">Não encontrei produtos com esse termo. Tente outra busca. ♡</div>'
             : '<div class="empty-category">Essa categoria está sendo preparada com carinho. Em breve, novidades por aqui! ♡</div>';
-        document.querySelectorAll(".buy").forEach((b) =>
-          b.addEventListener("click", () => {
-            const card = b.closest(".card"),
-              open = !card.classList.contains("open");
-            document.querySelectorAll(".card.open").forEach((c) => {
-              c.classList.remove("open");
-              c.querySelector(".buy").setAttribute("aria-expanded", "false");
-              c.querySelector(".buy").innerHTML = "Ver detalhes <span>＋</span>";
-            });
-            if (open) {
-              card.classList.add("open");
-              b.setAttribute("aria-expanded", "true");
-              b.innerHTML = "Fechar <span>−</span>";
-            }
-          }),
-        );
-        document.querySelectorAll("[data-gallery-step]").forEach((button) =>
-          button.addEventListener("click", () => {
-            const gallery = button.closest(".category-gallery");
-            const slides = [...gallery.querySelectorAll(".category-gallery-slide")];
-            const next = (Number(gallery.dataset.galleryIndex) + Number(button.dataset.galleryStep) + slides.length) % slides.length;
-            gallery.dataset.galleryIndex = String(next);
-            slides.forEach((slide, index) => { slide.hidden = index !== next; });
-            gallery.querySelector(".gallery-count").textContent = `${next + 1} / ${slides.length}`;
-          }),
-        );
       }
       function animateCategorySwitch() {
         const grid = document.querySelector("#productGrid");
+        if (!grid) return;
         grid.classList.remove("category-switching");
         void grid.offsetWidth;
         grid.classList.add("category-switching");
@@ -352,8 +380,10 @@
         .then((data) => {
           if (data && Array.isArray(data.products) && data.products.length) {
             products = data.products;
+            cart.clear();
+            restoreCart();
             render(PAGE_CATEGORY || "Todos");
-            updateProductLimits();
+            drawCart();
           }
         })
         .catch(() => {});
@@ -378,14 +408,6 @@
         : "https://www.instagram.com/" + instagramHandle + "/";
       document.querySelector("#orderInstagramFallback").href =
         "https://www.instagram.com/" + instagramHandle + "/";
-      let cart = new Map();
-      try {
-        const saved = JSON.parse(localStorage.getItem("bunniniStoreCart") || "{}");
-        for (const [id, qty] of Object.entries(saved)) {
-          const product = products.find((p) => p.id === id);
-          if (product && qty > 0) cart.set(id, Math.min(product.stock, Math.floor(qty)));
-        }
-      } catch {}
       function money(cents) {
         return (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
       }
@@ -407,14 +429,14 @@
         document.body.classList.remove("cart-open");
       }
       function updateProductLimits() {
-        document.querySelectorAll(".card[data-id], .category-product-card[data-id]").forEach((card) => {
+        document.querySelectorAll(".card[data-id], .category-product-card[data-id], .product-detail-card[data-id]").forEach((card) => {
           const p = products.find((item) => item.id === card.dataset.id);
           if (!p) return;
           const remaining = Math.max(0, p.stock - (cart.get(p.id) || 0));
           const input = card.querySelector(".qty-input");
           const add = card.querySelector(".add-to-cart");
           const note = card.querySelector(".ig-note");
-          const stockLabel = card.querySelector(".category-product-stock");
+          const stockLabel = card.querySelector(".category-product-stock, .detail-stock");
           if (input) {
             input.max = String(Math.max(1, remaining));
             input.disabled = remaining === 0;
@@ -424,7 +446,7 @@
           }
           if (add) {
             add.disabled = remaining === 0;
-            add.textContent = remaining === 0 ? "Estoque no limite" : PAGE_CATEGORY ? "Adicionar ao carrinho ♡" : "Adicionar ao pedido ♡";
+            add.textContent = remaining === 0 ? "Fora de estoque" : PAGE_PRODUCT ? "Adicionar ao carrinho ♡" : "Adicionar ao pedido ♡";
           }
           if (stockLabel) {
             stockLabel.textContent = remaining > 0 ? `${remaining} unidade(s) disponível(is)` : "Fora de estoque";
@@ -533,7 +555,7 @@
         if (add) {
           const p = products.find((item) => item.id === add.dataset.id);
           if (!p || p.stock < 1) return;
-          const input = add.closest(".details, .category-product-info")?.querySelector(".qty-input");
+          const input = add.closest(".details, .category-product-info, .product-detail-info")?.querySelector(".qty-input");
           if (!input) return;
           const wanted = Math.max(1, Math.floor(Number(input.value) || 1));
           const current = cart.get(p.id) || 0;

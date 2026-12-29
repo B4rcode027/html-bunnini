@@ -101,6 +101,7 @@
   .badge { position: absolute; z-index: 3; top: 12px; left: 12px; padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; background: var(--green); color: var(--green-ink); }
   .badge.low { background: var(--amber); color: var(--amber-ink); }
   .badge.hidden-product { background: #eee7ea; color: #755d67; }
+  .badge.photo-count { top: auto; bottom: 12px; left: 12px; background: rgba(255,255,255,.94); color: var(--pink-dark); }
   .photo-btn {
     position: absolute; z-index: 4; right: 11px; bottom: 11px; display: inline-flex; align-items: center; gap: 6px;
     min-height: 40px; padding: 8px 12px; border: 1px solid rgba(207,79,124,.28); border-radius: 999px;
@@ -156,6 +157,8 @@
   .photo-picker { display: grid; grid-template-columns: 190px 1fr; gap: 17px; align-items: center; background: #fff7fa; border: 1px dashed #efb8cb; border-radius: 19px; padding: 14px; margin-bottom: 18px; }
   .photo-preview { aspect-ratio: 4/3; border-radius: 15px; overflow: hidden; display: grid; place-items: center; background: linear-gradient(140deg,#fff4f7,#fbe3ec); }
   .photo-preview img { width: 100%; height: 100%; object-fit: cover; }
+  .photo-preview.multi { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px; padding: 5px; }
+  .photo-preview.multi img { min-width: 0; border-radius: 9px; }
   .photo-preview svg { width: 105px; height: 105px; }
   .photo-picker strong { display: block; margin-bottom: 5px; }
   .photo-picker p { margin: 0 0 13px; color: var(--muted); font-size: 13px; line-height: 1.45; }
@@ -351,11 +354,11 @@
       <div class="photo-picker">
         <div class="photo-preview" id="photoPreview"></div>
         <div>
-          <strong>Foto do produto</strong>
-          <p>Escolha uma foto do celular ou computador. Ela será ajustada automaticamente para a loja carregar rapidinho.</p>
+          <strong>Fotos do produto (até 3)</strong>
+          <p>Escolha até três fotos para a galeria. As imagens serão ajustadas para carregar rapidinho.</p>
           <div class="photo-actions">
-            <button class="primary with-icon" id="chooseFormPhoto" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-camera"></use></svg> Escolher foto do produto</button>
-            <button class="secondary" id="removeFormPhoto" type="button" hidden>Remover foto</button>
+            <button class="primary with-icon" id="chooseFormPhoto" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-camera"></use></svg> Escolher fotos</button>
+            <button class="secondary" id="removeFormPhoto" type="button" hidden>Remover todas</button>
           </div>
         </div>
       </div>
@@ -383,7 +386,7 @@
   </section>
 </div>
 
-<input id="photoInput" type="file" accept="image/*" hidden />
+<input id="photoInput" type="file" accept="image/*" multiple hidden />
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -403,7 +406,7 @@
   const cameraIcon = '<svg class="icon" aria-hidden="true"><use href="#icon-camera"></use></svg>';
   const STORE_CATEGORIES = ["Chaveiros", "Brincos", "PhotoCards", "Blocos de nota"];
   let products = [], csrf = "", category = "Todos", editing = null;
-  let pendingImage, photoTarget = null, toastTimer;
+  let pendingImages, photoTarget = null, toastTimer;
 
   function escapeHtml(value) {
     return String(value ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -499,14 +502,16 @@
     const badge = !p.active
       ? '<span class="badge hidden-product">Oculto</span>'
       : low ? '<span class="badge low">● Estoque baixo</span>' : '<span class="badge">● Ativo</span>';
-    const media = p.image_url
-      ? `<img src="${escapeHtml(p.image_url)}" alt="Foto de ${escapeHtml(p.name)}" loading="lazy" />`
+    const imageUrls = p.image_urls?.length ? p.image_urls : p.image_url ? [p.image_url] : [];
+    const media = imageUrls.length
+      ? `<img src="${escapeHtml(imageUrls[0])}" alt="Foto de ${escapeHtml(p.name)}" loading="lazy" />`
       : drawings[p.art] || drawings.bow;
     const percent = Math.max(4, Math.min(100, (p.stock / 20) * 100));
     return `<article class="product-card" data-id="${p.db_id}">
       <div class="thumb">${badge}${media}
-        ${p.image_url ? `<button class="remove-photo" type="button" data-action="remove-photo" aria-label="Remover foto de ${escapeHtml(p.name)}">×</button>` : ""}
-        <button class="photo-btn" type="button" data-action="photo">${cameraIcon}${p.image_url ? "Trocar foto" : "Adicionar foto"}</button>
+        ${imageUrls.length > 1 ? `<span class="badge photo-count">${imageUrls.length} fotos</span>` : ""}
+        ${imageUrls.length ? `<button class="remove-photo" type="button" data-action="remove-photo" aria-label="Remover fotos de ${escapeHtml(p.name)}">×</button>` : ""}
+        <button class="photo-btn" type="button" data-action="photo">${cameraIcon}${imageUrls.length ? "Trocar fotos" : "Adicionar fotos"}</button>
       </div>
       <div class="card-body">
         <span class="category">${escapeHtml(p.category || "Sem categoria")}</span>
@@ -552,14 +557,16 @@
     const data = await api("/api/admin/products");
     products = data.products; render();
   }
-  function setPreview(image, art = "bow") {
-    $("#photoPreview").innerHTML = image
-      ? `<img src="${escapeHtml(image)}" alt="Prévia da foto do produto" />`
+  function setPreview(images, art = "bow") {
+    const list = Array.isArray(images) ? images : images ? [images] : [];
+    $("#photoPreview").classList.toggle("multi", list.length > 1);
+    $("#photoPreview").innerHTML = list.length
+      ? list.map((image, index) => `<img src="${escapeHtml(image)}" alt="Prévia da foto ${index + 1} do produto" />`).join("")
       : drawings[art] || drawings.bow;
-    $("#removeFormPhoto").hidden = !image;
+    $("#removeFormPhoto").hidden = !list.length;
   }
   function openModal(product = null) {
-    editing = product; pendingImage = undefined; form.reset();
+    editing = product; pendingImages = undefined; form.reset();
     $("#modalTitle").textContent = product ? "Editar produto" : "Novo produto";
     form.elements.name.value = product?.name || "";
     form.elements.price.value = product ? (product.price_cents / 100).toFixed(2).replace(".", ",") : "";
@@ -569,11 +576,11 @@
     form.elements.art.value = product?.art || "bow";
     form.elements.description.value = product?.desc || "";
     form.elements.active.checked = product ? product.active : true;
-    setPreview(product?.image_url || "", product?.art || "bow");
+    setPreview(product?.image_urls?.length ? product.image_urls : product?.image_url || "", product?.art || "bow");
     modalBackdrop.hidden = false;
     form.elements.name.focus();
   }
-  function closeModal() { modalBackdrop.hidden = true; editing = null; pendingImage = undefined; }
+  function closeModal() { modalBackdrop.hidden = true; editing = null; pendingImages = undefined; }
   function blobToDataUrl(blob) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -600,7 +607,7 @@
       width = source.naturalWidth; height = source.naturalHeight;
     }
     try {
-      for (const maxSize of [1000, 850, 700]) {
+      for (const maxSize of [850, 700, 560, 460]) {
         const scale = Math.min(1, maxSize / Math.max(width, height));
         const canvas = document.createElement("canvas");
         canvas.width = Math.max(1, Math.round(width * scale));
@@ -610,7 +617,7 @@
         context.drawImage(source, 0, 0, canvas.width, canvas.height);
         for (const quality of [.86, .78, .7, .62]) {
           const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
-          if (blob && blob.size <= 850000) return blobToDataUrl(blob);
+          if (blob && blob.size <= 225000) return blobToDataUrl(blob);
         }
       }
       throw new Error("A foto ficou grande demais. Tente uma imagem menor.");
@@ -650,20 +657,21 @@
   }));
   $("#chooseFormPhoto").addEventListener("click", () => choosePhoto("form"));
   $("#removeFormPhoto").addEventListener("click", () => {
-    pendingImage = ""; setPreview("", form.elements.art.value);
+    pendingImages = []; setPreview([], form.elements.art.value);
   });
   form.elements.art.addEventListener("change", () => {
-    if (pendingImage === "" || (!editing?.image_url && pendingImage === undefined)) setPreview("", form.elements.art.value);
+    if (pendingImages === undefined && !editing?.image_url) setPreview([], form.elements.art.value);
   });
   photoInput.addEventListener("change", async () => {
-    const file = photoInput.files[0]; if (!file) return;
+    const files = [...photoInput.files].slice(0, 3); if (!files.length) return;
     try {
-      showToast("Preparando a foto…");
-      const image = await processImage(file);
+      showToast("Preparando as fotos…");
+      const images = await Promise.all(files.map(processImage));
       if (photoTarget === "form") {
-        pendingImage = image; setPreview(image, form.elements.art.value); showToast("Foto escolhida. Salve o produto para publicar.");
+        pendingImages = images; setPreview(images, form.elements.art.value); showToast("Fotos escolhidas. Salve o produto para publicar.");
       } else if (photoTarget) {
-        await updateProduct(photoTarget, { image_data: image }, "Foto do produto atualizada. ♡");
+        const overrides = Object.fromEntries(["image_data", "image_data_2", "image_data_3"].map((key, index) => [key, images[index] || ""]));
+        await updateProduct(photoTarget, overrides, "Galeria de fotos atualizada. ♡");
       }
     } catch (error) { showToast(error.message); }
     photoTarget = null;
@@ -694,7 +702,11 @@
       tag: form.elements.tag.value.trim(), art: form.elements.art.value,
       description: form.elements.description.value.trim(), active: form.elements.active.checked
     };
-    if (pendingImage !== undefined) payload.image_data = pendingImage;
+    if (pendingImages !== undefined) {
+      ["image_data", "image_data_2", "image_data_3"].forEach((key, index) => {
+        payload[key] = pendingImages[index] || "";
+      });
+    }
     const save = $("#saveProduct"); save.disabled = true; save.textContent = "Salvando…";
     try {
       const data = editing
@@ -716,7 +728,7 @@
       if (action === "photo") choosePhoto(product);
       else if (action === "remove-photo") {
         if (confirm(`Remover a foto de ${product.name}?`)) {
-          await updateProduct(product, { image_data: "" }, "Foto removida.");
+          await updateProduct(product, { image_data: "", image_data_2: "", image_data_3: "" }, "Fotos removidas.");
         }
       } else if (action === "stock-up") {
         await updateProduct(product, { stock: product.stock + 1 }, "Estoque atualizado.");

@@ -270,7 +270,8 @@ def logout():
 
 
 PRODUCT_ARTS = {"bow", "scrunchie", "necklace", "star", "pearl", "bunny"}
-PRODUCT_FIELDS = "id, slug, name, price_cents, stock, tag, description, art, category, active, sort_order, image_data"
+PRODUCT_IMAGE_COLUMNS = ("image_data", "image_data_2", "image_data_3")
+PRODUCT_FIELDS = "id, slug, name, price_cents, stock, tag, description, art, category, active, sort_order, image_data, image_data_2, image_data_3"
 MAX_PRODUCT_IMAGE_BYTES = 900_000
 PRODUCT_IMAGE_DATA_URL = re.compile(r"data:image/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)")
 _product_image_column_ready = False
@@ -283,6 +284,12 @@ def ensure_product_image_column(connection):
         return
     connection.execute(
         "ALTER TABLE bunnini_products ADD COLUMN IF NOT EXISTS image_data TEXT NOT NULL DEFAULT ''"
+    )
+    connection.execute(
+        "ALTER TABLE bunnini_products ADD COLUMN IF NOT EXISTS image_data_2 TEXT NOT NULL DEFAULT ''"
+    )
+    connection.execute(
+        "ALTER TABLE bunnini_products ADD COLUMN IF NOT EXISTS image_data_3 TEXT NOT NULL DEFAULT ''"
     )
     _product_image_column_ready = True
 
@@ -318,6 +325,11 @@ def format_price(cents):
 
 
 def public_product(row):
+    image_urls = [
+        f"/api/products/{row['id']}/image/{slot}?v={hashlib.sha256(row.get(column, '').encode()).hexdigest()[:12]}"
+        for slot, column in enumerate(PRODUCT_IMAGE_COLUMNS, start=1)
+        if row.get(column)
+    ]
     return {
         "id": row["slug"],
         "db_id": row["id"],
@@ -330,11 +342,32 @@ def public_product(row):
         "art": row["art"],
         "category": row["category"],
         "active": row["active"],
-        "image_url": (
-            f"/api/products/{row['id']}/image?v={hashlib.sha256(row['image_data'].encode()).hexdigest()[:12]}"
-            if row.get("image_data") else ""
-        ),
+        "image_url": image_urls[0] if image_urls else "",
+        "image_urls": image_urls,
     }
+
+
+@app.get("/produto/<product_slug>")
+def product_page(product_slug):
+    if not DATABASE_URL:
+        return "Catálogo indisponível.", 503
+    with connect() as connection:
+        ensure_product_image_column(connection)
+        row = connection.execute(
+            f"SELECT {PRODUCT_FIELDS} FROM bunnini_products WHERE slug = %s AND active",
+            (product_slug,),
+        ).fetchone()
+    if row is None:
+        return "Produto não encontrado.", 404
+    product = public_product(row)
+    category_slug = next(
+        (slug for slug, label in CATEGORY_PAGES.items() if label == product["category"]),
+        "",
+    )
+    return render_template(
+        "index.html", page_category=product["category"], page_product=product,
+        page_category_slug=category_slug,
+    )
 
 
 def slugify(name):
@@ -368,9 +401,11 @@ def product_payload():
         return None, "Escolha um desenho válido."
     if not isinstance(active, bool):
         return None, "Valor de ativo inválido."
-    image_data, image_message = validated_product_image(payload.get("image_data"))
-    if image_message:
-        return None, image_message
+    image_fields = {}
+    for image_column in PRODUCT_IMAGE_COLUMNS:
+        image_fields[image_column], image_message = validated_product_image(payload.get(image_column))
+        if image_message:
+            return None, image_message
     fields = {
         "name": name.strip(),
         "price_cents": price_cents,
@@ -380,9 +415,9 @@ def product_payload():
         "category": category.strip(),
         "art": art,
         "active": active,
-        "image_data": image_data,
+        **image_fields,
     }
-    if any("<" in str(value) or ">" in str(value) for key, value in fields.items() if key != "image_data"):
+    if any("<" in str(value) or ">" in str(value) for key, value in fields.items() if key not in PRODUCT_IMAGE_COLUMNS):
         return None, "Não use os caracteres < ou > nos campos."
     return fields, None
 
@@ -441,13 +476,14 @@ def admin_create_product():
             row = connection.execute(
                 """
                 INSERT INTO bunnini_products
-                    (slug, name, price_cents, stock, tag, description, art, category, active, image_data, sort_order)
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
+                    (slug, name, price_cents, stock, tag, description, art, category, active,
+                     image_data, image_data_2, image_data_3, sort_order)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
                         (SELECT COALESCE(MAX(sort_order), 0) + 1 FROM bunnini_products))
                 RETURNING """ + PRODUCT_FIELDS,
                 (slug, fields["name"], fields["price_cents"], fields["stock"], fields["tag"],
                  fields["description"], fields["art"], fields["category"], fields["active"],
-                 fields["image_data"] or ""),
+                 fields["image_data"] or "", fields["image_data_2"] or "", fields["image_data_3"] or ""),
             ).fetchone()
         except psycopg.errors.UniqueViolation:
             return api_error("Já existe um produto com esse nome.", 409)
@@ -469,12 +505,16 @@ def admin_update_product(product_id):
             SET name = %s, price_cents = %s, stock = %s, tag = %s, description = %s,
                 art = %s, category = %s, active = %s,
                 image_data = CASE WHEN %s THEN %s ELSE image_data END,
+                image_data_2 = CASE WHEN %s THEN %s ELSE image_data_2 END,
+                image_data_3 = CASE WHEN %s THEN %s ELSE image_data_3 END,
                 updated_at = CURRENT_TIMESTAMP
             WHERE id = %s
             RETURNING """ + PRODUCT_FIELDS,
             (fields["name"], fields["price_cents"], fields["stock"], fields["tag"],
              fields["description"], fields["art"], fields["category"], fields["active"],
-             fields["image_data"] is not None, fields["image_data"] or "", product_id),
+             fields["image_data"] is not None, fields["image_data"] or "",
+             fields["image_data_2"] is not None, fields["image_data_2"] or "",
+             fields["image_data_3"] is not None, fields["image_data_3"] or "", product_id),
         ).fetchone()
     if row is None:
         return api_error("Produto não encontrado.", 404)
@@ -482,19 +522,23 @@ def admin_update_product(product_id):
 
 
 @app.get("/api/products/<int:product_id>/image")
-def product_image(product_id):
+@app.get("/api/products/<int:product_id>/image/<int:slot>")
+def product_image(product_id, slot=1):
+    if slot not in range(1, len(PRODUCT_IMAGE_COLUMNS) + 1):
+        return api_error("Foto não encontrada.", 404)
+    image_column = PRODUCT_IMAGE_COLUMNS[slot - 1]
     if not DATABASE_URL:
         return api_error("Foto indisponível.", 503)
     with connect() as connection:
         ensure_product_image_column(connection)
         row = connection.execute(
-            "SELECT image_data, active FROM bunnini_products WHERE id = %s", (product_id,)
+            f"SELECT {image_column}, active FROM bunnini_products WHERE id = %s", (product_id,)
         ).fetchone()
-        if row is None or not row["image_data"]:
+        if row is None or not row[image_column]:
             return api_error("Foto não encontrada.", 404)
         if not row["active"] and require_admin(connection) is None:
             return api_error("Foto não encontrada.", 404)
-    image_data, message = validated_product_image(row["image_data"])
+    image_data, message = validated_product_image(row[image_column])
     if message or not image_data:
         return api_error("Foto não encontrada.", 404)
     header, encoded = image_data.split(",", 1)
