@@ -50,10 +50,14 @@ def connect():
 
 
 CATEGORY_PAGES = {
-    "chaveiros": "Chaveiros",
     "brincos": "Brincos",
-    "photocards": "PhotoCards",
-    "blocos-de-nota": "Blocos de nota",
+    "colares": "Colares",
+    "chaveiros": "Chaveiros",
+    "broches": "Broches",
+    "adesivos": "Adesivos",
+    "blocos-de-notas": "Blocos de Notas",
+    "das-feirinhas": "Das Feirinhas",
+    "blocos-de-nota": "Blocos de Notas",
 }
 
 

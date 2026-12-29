@@ -33,10 +33,13 @@
         ></nav>
       <nav class="header-category-nav" aria-label="Categorias do catálogo">
         <a class="header-category-link" href="/" {% if not page_category and not page_product %}aria-current="page"{% endif %}>Todos</a>
-        <a class="header-category-link" href="/categoria/chaveiros" {% if page_category == "Chaveiros" %}aria-current="page"{% endif %}>Chaveiro</a>
         <a class="header-category-link" href="/categoria/brincos" {% if page_category == "Brincos" %}aria-current="page"{% endif %}>Brincos</a>
-        <a class="header-category-link" href="/categoria/photocards" {% if page_category == "PhotoCards" %}aria-current="page"{% endif %}>Photocards</a>
-        <a class="header-category-link" href="/categoria/blocos-de-nota" {% if page_category == "Blocos de nota" %}aria-current="page"{% endif %}>Blocos de Nota</a>
+        <a class="header-category-link" href="/categoria/colares" {% if page_category == "Colares" %}aria-current="page"{% endif %}>Colares</a>
+        <a class="header-category-link" href="/categoria/chaveiros" {% if page_category == "Chaveiros" %}aria-current="page"{% endif %}>Chaveiros</a>
+        <a class="header-category-link" href="/categoria/broches" {% if page_category == "Broches" %}aria-current="page"{% endif %}>Broches</a>
+        <a class="header-category-link" href="/categoria/adesivos" {% if page_category == "Adesivos" %}aria-current="page"{% endif %}>Adesivos</a>
+        <a class="header-category-link" href="/categoria/blocos-de-notas" {% if page_category == "Blocos de Notas" %}aria-current="page"{% endif %}>Blocos de Notas</a>
+        <a class="header-category-link" href="/categoria/das-feirinhas" {% if page_category == "Das Feirinhas" %}aria-current="page"{% endif %}>Das Feirinhas</a>
       </nav>
     </header>
     <button
@@ -284,10 +287,13 @@
           .toLowerCase();
       }
       const categorySlugs = {
-        "Chaveiros": "chaveiros",
         "Brincos": "brincos",
-        "PhotoCards": "photocards",
-        "Blocos de nota": "blocos-de-nota",
+        "Colares": "colares",
+        "Chaveiros": "chaveiros",
+        "Broches": "broches",
+        "Adesivos": "adesivos",
+        "Blocos de Notas": "blocos-de-notas",
+        "Das Feirinhas": "das-feirinhas",
       };
       function renderProductDetail(product) {
         const imageUrls = product.image_urls?.length ? product.image_urls : product.image_url ? [product.image_url] : [];
