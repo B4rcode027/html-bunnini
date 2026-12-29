@@ -28,9 +28,7 @@
           <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.6"></circle><path d="m16 16 4.3 4.3"></path></svg>
           <input id="productSearch" type="search" placeholder="Buscar produtos..." aria-label="Buscar no catálogo" autocomplete="off" />
           <button class="search-clear" id="clearProductSearch" type="button" aria-label="Limpar busca" hidden>×</button>
-        </form><div class="nav-actions"
-          ><button class="login" id="loginBtn" type="button"><span aria-hidden="true">♡</span><span id="loginLabel">Entrar</span></button></div
-        ></nav>
+        </form></nav>
       <nav class="header-category-nav" aria-label="Categorias do catálogo">
         <a class="header-category-link" href="/" {% if not page_category and not page_product %}aria-current="page"{% endif %}>Todos</a>
         <a class="header-category-link" href="/categoria/brincos" {% if page_category == "Brincos" %}aria-current="page"{% endif %}>Brincos</a>
@@ -128,7 +126,7 @@
       ><div class="footer-inner"
         ><div
           ><div class="footer-brand">Bunnini Store <span class="footer-brand-heart">♡</span></div
-          ><p>Pequenos encantos feitos para você.</p></div
+          ><p>Pequenos encantos feitos para você.</p><div class="nav-actions footer-account-actions"><button class="login" id="loginBtn" type="button"><span aria-hidden="true">♡</span><span id="loginLabel">Entrar</span></button></div></div
         ><div class="footer-right"
           ><div class="gold-line">✦　feito com carinho　✦</div
           ><p>© 2026 Bunnini Store · Todos os direitos reservados</p></div

@@ -1280,6 +1280,10 @@ footer {
     serif;
   color: var(--deep);
 }
+.footer-account-actions {
+  justify-content: flex-start;
+  margin-top: 12px;
+}
 footer p {
   font-size: 10px;
   color: var(--muted);
