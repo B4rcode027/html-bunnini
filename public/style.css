@@ -1949,7 +1949,7 @@ textarea {
   color: var(--deep);
 }
 .category-product-list {
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
 }
 .category-listing-card {
@@ -2176,6 +2176,9 @@ textarea {
 }
 .back-to-category:hover { text-decoration: underline; }
 @media (max-width: 760px) {
+  .category-product-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .category-product-card {
     grid-template-columns: minmax(190px, 0.78fr) minmax(0, 1fr);
   }
