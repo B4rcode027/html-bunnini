@@ -14,7 +14,7 @@ import click
 import psycopg
 from dotenv import load_dotenv
 from email_validator import EmailNotValidError, validate_email
-from flask import Flask, Response, jsonify, render_template, request, send_from_directory, session
+from flask import Flask, Response, jsonify, redirect, render_template, request, send_from_directory, session, url_for
 from psycopg.rows import dict_row
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -131,7 +131,7 @@ def protect_account_api():
 @app.after_request
 def response_headers(response):
     response.headers["X-Content-Type-Options"] = "nosniff"
-    if request.path.startswith(("/api/account/", "/api/admin/")) or request.path == "/api/products":
+    if request.path.startswith(("/api/account/", "/api/admin/")) or request.path in {"/api/products", "/admin"}:
         response.headers["Cache-Control"] = "no-store"
     return response
 
@@ -439,6 +439,12 @@ def require_admin(connection):
 
 @app.get("/admin")
 def admin_page():
+    if not app.secret_key or not DATABASE_URL or not session.get("user"):
+        return redirect(url_for("storefront"))
+    # O banco confirma a permissão atual, sem confiar apenas no cookie da sessão.
+    with connect() as connection:
+        if require_admin(connection) is None:
+            return redirect(url_for("storefront"))
     return send_from_directory(ROOT / "templates", "admin.html")
 
 
