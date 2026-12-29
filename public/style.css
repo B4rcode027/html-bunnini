@@ -492,6 +492,13 @@ header {
   cursor: pointer;
   transition: 0.2s;
 }
+.cart-icon {
+  display: block;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  object-fit: contain;
+}
 .cart-trigger:hover {
   border-color: var(--pink);
   background: #fff5f8;
