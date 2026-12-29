@@ -32,6 +32,7 @@
           ><button class="login" id="loginBtn" type="button"><span aria-hidden="true">♡</span><span id="loginLabel">Entrar</span></button></div
         ></nav>
       <nav class="header-category-nav" aria-label="Categorias do catálogo">
+        <a class="header-category-link" href="/" {% if not page_category and not page_product %}aria-current="page"{% endif %}>Todos</a>
         <a class="header-category-link" href="/categoria/chaveiros" {% if page_category == "Chaveiros" %}aria-current="page"{% endif %}>Chaveiro</a>
         <a class="header-category-link" href="/categoria/brincos" {% if page_category == "Brincos" %}aria-current="page"{% endif %}>Brincos</a>
         <a class="header-category-link" href="/categoria/photocards" {% if page_category == "PhotoCards" %}aria-current="page"{% endif %}>Photocards</a>
@@ -46,7 +47,7 @@
       ><span aria-hidden="true">🛍</span><span>Meu pedido</span><b id="cartCount">0</b></button
     ><main id="inicio" data-page-category="{{ page_category }}" data-page-product="{{ page_product.id if page_product else '' }}">
       {% if not page_category %}
-      <section class="hero-banner" aria-label="Destaque da Bunnini Store"><img src="/assets/banner.jpeg" alt="Banner da Bunnini Store" /></section>
+      <section class="hero-banner" aria-label="Destaque da Bunnini Store"><img src="/assets/Banner.jpeg" alt="Banner da Bunnini Store" /></section>
       {% endif %}
       <section class="products" id="catalogo">
         {% if page_product %}
