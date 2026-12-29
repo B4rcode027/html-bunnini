@@ -1970,7 +1970,7 @@ textarea {
 .category-listing-media {
   position: relative;
   width: 100%;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 542.547 / 470;
   min-height: 0;
   display: grid;
   place-items: center;
@@ -1982,6 +1982,7 @@ textarea {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  aspect-ratio: 542.547 / 470;
 }
 .category-listing-media > svg {
   width: min(60%, 150px);
@@ -2086,13 +2087,13 @@ textarea {
 .product-detail-artwork {
   display: grid;
   width: 100%;
-  height: min(48vw, 470px);
-  min-height: 300px;
+  aspect-ratio: 542.547 / 470;
   place-items: center;
   border-radius: 17px;
   background: #fff9fb;
-  object-fit: contain;
+  object-fit: cover;
 }
+.product-detail-main-image { display: block; height: auto; }
 .product-detail-artwork { padding: 35px; }
 .product-detail-artwork svg { width: min(80%, 300px); height: auto; max-height: 320px; }
 .product-thumbnails {
@@ -2196,7 +2197,7 @@ textarea {
   }
   .product-detail-card { grid-template-columns: minmax(0, 1fr); }
   .product-detail-main-image,
-  .product-detail-artwork { height: min(66vw, 440px); min-height: 260px; }
+  .product-detail-artwork { height: auto; min-height: 0; }
   .product-detail-info { padding: 25px 25px 23px; }
 }
 @media (max-width: 600px) {
@@ -2252,7 +2253,7 @@ textarea {
   }
   .category-product-list { grid-template-columns: minmax(0, 1fr); }
   .category-listing-card { border-radius: 17px; }
-  .category-listing-media { aspect-ratio: 4 / 3; }
+  .category-listing-media { aspect-ratio: 542.547 / 470; }
   .category-listing-info { padding: 15px 16px 16px; }
   .category-listing-info h2 { margin-top: 8px; font-size: 19px; }
   .category-listing-info > p { display: -webkit-box; overflow: hidden; margin: 6px 0 10px; font-size: 11px; line-height: 1.5; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
@@ -2266,7 +2267,7 @@ textarea {
   .product-detail-card { border-radius: 18px; }
   .product-detail-media { padding: 10px; }
   .product-detail-main-image,
-  .product-detail-artwork { height: 72vw; min-height: 220px; max-height: 360px; border-radius: 13px; }
+  .product-detail-artwork { height: auto; min-height: 0; max-height: none; border-radius: 13px; }
   .product-detail-artwork { padding: 24px; }
   .product-thumbnails { gap: 7px; margin-top: 9px; }
   .product-thumbnail { flex-basis: 56px; width: 56px; height: 56px; border-radius: 10px; }

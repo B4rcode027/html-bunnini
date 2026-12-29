@@ -96,7 +96,7 @@
   .grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(245px,1fr)); gap: 17px; }
   .product-card { background: #fff; border: 1px solid var(--line); border-radius: 21px; overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; }
   .thumb { position: relative; aspect-ratio: 4/3; overflow: hidden; display: grid; place-items: center; background: linear-gradient(140deg,#fff4f7,#fbe3ec); }
-  .thumb > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .thumb > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; aspect-ratio: 542.547 / 470; }
   .thumb > svg { width: 138px; height: 138px; filter: drop-shadow(0 10px 9px rgba(156,89,97,.16)); }
   .badge { position: absolute; z-index: 3; top: 12px; left: 12px; padding: 6px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; background: var(--green); color: var(--green-ink); }
   .badge.low { background: var(--amber); color: var(--amber-ink); }
@@ -155,7 +155,7 @@
   .modal-head p { margin: 4px 0 0; color: var(--muted); }
   .close { width: 38px; height: 38px; border: 1px solid var(--line); border-radius: 50%; background: #fff; color: var(--pink-dark); font-size: 20px; }
   .photo-picker { display: grid; grid-template-columns: 190px 1fr; gap: 17px; align-items: center; background: #fff7fa; border: 1px dashed #efb8cb; border-radius: 19px; padding: 14px; margin-bottom: 18px; }
-  .photo-preview { aspect-ratio: 4/3; border-radius: 15px; overflow: hidden; display: grid; place-items: center; background: linear-gradient(140deg,#fff4f7,#fbe3ec); }
+  .photo-preview { aspect-ratio: 542.547 / 470; border-radius: 15px; overflow: hidden; display: grid; place-items: center; background: linear-gradient(140deg,#fff4f7,#fbe3ec); }
   .photo-preview img { width: 100%; height: 100%; object-fit: cover; }
   .photo-preview.multi { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 5px; padding: 5px; }
   .photo-preview.multi img { min-width: 0; border-radius: 9px; }
@@ -355,7 +355,7 @@
         <div class="photo-preview" id="photoPreview"></div>
         <div>
           <strong>Fotos do produto (até 3)</strong>
-          <p>Escolha até três fotos para a galeria. As imagens serão ajustadas para carregar rapidinho.</p>
+          <p>Escolha até três fotos. Elas serão recortadas na proporção 542,547 × 470 para preencher a galeria sem deformar.</p>
           <div class="photo-actions">
             <button class="primary with-icon" id="chooseFormPhoto" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-camera"></use></svg> Escolher fotos</button>
             <button class="secondary" id="removeFormPhoto" type="button" hidden>Remover todas</button>
@@ -607,14 +607,23 @@
       width = source.naturalWidth; height = source.naturalHeight;
     }
     try {
-      for (const maxSize of [850, 700, 560, 460]) {
-        const scale = Math.min(1, maxSize / Math.max(width, height));
+      const targetRatio = 542.547 / 470;
+      let sourceX = 0, sourceY = 0, sourceWidth = width, sourceHeight = height;
+      if (width / height > targetRatio) {
+        sourceWidth = height * targetRatio;
+        sourceX = (width - sourceWidth) / 2;
+      } else {
+        sourceHeight = width / targetRatio;
+        sourceY = (height - sourceHeight) / 2;
+      }
+      for (const maxSize of [800, 700, 600, 500]) {
+        const scale = Math.min(1, maxSize / Math.max(sourceWidth, sourceHeight));
         const canvas = document.createElement("canvas");
-        canvas.width = Math.max(1, Math.round(width * scale));
-        canvas.height = Math.max(1, Math.round(height * scale));
+        canvas.width = Math.max(1, Math.round(sourceWidth * scale));
+        canvas.height = Math.max(1, Math.round(sourceHeight * scale));
         const context = canvas.getContext("2d");
         context.fillStyle = "#ffffff"; context.fillRect(0, 0, canvas.width, canvas.height);
-        context.drawImage(source, 0, 0, canvas.width, canvas.height);
+        context.drawImage(source, sourceX, sourceY, sourceWidth, sourceHeight, 0, 0, canvas.width, canvas.height);
         for (const quality of [.86, .78, .7, .62]) {
           const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
           if (blob && blob.size <= 225000) return blobToDataUrl(blob);
